@@ -1,15 +1,13 @@
 # ScrollingMenu
 
-ScrollingMenu is an Adafruit GFX-based scrolling menu library.
+ScrollingMenu is an animated horizontal and vertical scrolling-menu library for displays supported by [Adafruit GFX](https://github.com/adafruit/Adafruit-GFX-Library).
 
-## Library
+## Installation
 
-The library source is in `src/` and its PlatformIO library metadata is in `library.json`.
+Install **Adafruit GFX Library** through the Arduino Library Manager, then install ScrollingMenu by adding this repository to your Arduino libraries.
 
-## Example
+## Examples
 
-A PlatformIO demonstration project for the Adafruit Feather ESP32-S3 Reverse TFT is in:
+Examples are provided in the `examples/` folder. The `BasicUsage` Arduino example demonstrates the library's core setup with minimal hardware-specific code. The `TFT_Feather_ESP32S3_Demo` folder contains a PlatformIO project for the Adafruit Feather ESP32-S3 Reverse TFT and its rotary encoder.
 
-`examples/TFT_Feather_ESP32S3_Demo/`
-
-Open that example folder as the PlatformIO project. Its `platformio.ini` references this repository's library source through a local symlink dependency (`symlink://../../`).
+For the Feather demo, open `examples/TFT_Feather_ESP32S3_Demo/` as the PlatformIO project. In `src/main.cpp`, choose one menu configuration by leaving its initialization call uncommented and commenting out the others.
