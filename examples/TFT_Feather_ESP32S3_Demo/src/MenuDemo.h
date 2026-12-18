@@ -9,7 +9,7 @@ class MenuDemo {
 public:
   explicit MenuDemo(FeatherDisplay& display);
 
-  // Uncomment exactly one of these in main.cpp to choose a menu example.
+  // Uncomment exactly one of these in main.cpp to choose a menu style.
   bool initMenu();   // Vertical menu, box highlight
   bool initMenu1();  // Vertical menu, line highlight
   bool initMenu2();  // Horizontal menu, arrow highlight
@@ -24,10 +24,10 @@ private:
   static constexpr uint8_t MENU_ITEM_COUNT = 10;
 
   FeatherDisplay& _display;
-  ScrollingMenu16 _menu0;
-  ScrollingMenu16 _menu1;
-  ScrollingMenu16 _menu2;
-  ScrollingMenu16 _menu3;
+
+  // Only one menu instance is needed. The selected initialization function
+  // configures this instance with one of the four example styles.
+  ScrollingMenu16 _menu;
 
   char _labels[MENU_ITEM_COUNT][MenuSettings::MAX_LABEL_CHARS] = {
     "Reset Wifi", "Set New Date", "Wifi Status", "Utc Offsets", "Info",
@@ -41,11 +41,15 @@ private:
     "2025", "2024", "2023", "2022", "2021", "2020", "2019", "2018", "2017", "2016"
   };
 
-  uint8_t _activeMenu = 0;
   int16_t _selectedIndex = 0;
 
-  bool initializeMenu(ScrollingMenu16& menu,
-                      char labels[][MenuSettings::MAX_LABEL_CHARS],
+  // Position used to draw the active menu canvas on the TFT.
+  int16_t _menuDrawX = 0;
+  int16_t _menuDrawY = 0;
+  uint16_t _menuDrawWidth = 140;
+  uint16_t _menuDrawHeight = 135;
+
+  bool initializeMenu(char labels[][MenuSettings::MAX_LABEL_CHARS],
                       MenuSettings axis,
                       uint16_t width,
                       uint16_t height,
@@ -61,8 +65,8 @@ private:
                       int16_t cheatW = 0,
                       int16_t cheatH = 0,
                       uint8_t scrollSpeed = 1);
+
   bool reportMenuError(const ScrollingMenu16& menu);
-  ScrollingMenu16& activeMenu();
   void drawActiveMenu();
 };
 

@@ -7,6 +7,8 @@ FeatherDisplay display;
 MenuDemo menuDemo(display);
 RotaryEncoder rotary;
 
+
+
 // ------------------------------------------------------------------------------------
 void setup() {
   Serial.begin(115200);
@@ -15,9 +17,9 @@ void setup() {
   display.begin();
 
   // Choose ONE menu configuration. Comment out the others.
-  if (!menuDemo.initMenu()) while (true) delay(1000); // Vertical menu with box highlight
+  // if (!menuDemo.initMenu()) while (true) delay(1000); // Vertical menu with box highlight
   // if (!menuDemo.initMenu1()) while (true) delay(1000);  // Vertical menu with line highlight
-  // if (!menuDemo.initMenu2()) while (true) delay(1000);  // Horizontal menu with arrow highlight
+  if (!menuDemo.initMenu2()) while (true) delay(1000);  // Horizontal menu with arrow highlight
   // if (!menuDemo.initMenu3()) while (true) delay(1000);  // Horizontal menu with custom font
 
   if (!rotary.begin()) {
@@ -28,9 +30,13 @@ void setup() {
 // ------------------------------------------------------------------------------------
 void loop() {
   static uint64_t runEveryMicro = 10000; 
-  static uint64_t lastFrameMs = millis();
+  static uint64_t lastFrameMs = 0;
+  uint64_t now = esp_timer_get_time();
+
+  // only update ever 10 MS or so
+  if (now - lastFrameMs < runEveryMicro) return; 
+  lastFrameMs = now;
   
-  uint64_t now = millis();
   int8_t direction = 0;
   bool buttonPressed = false;
 
@@ -43,9 +49,5 @@ void loop() {
     }
   }
 
-  // only call up the update ever 10 MS or so
-  if (now - lastFrameMs < runEveryMicro) return; 
-  lastFrameMs = now;
-  
   menuDemo.update();
 }

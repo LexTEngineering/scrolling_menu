@@ -1,6 +1,5 @@
 #include "MenuDemo.h"
 
-#include <Fonts/FreeSans9pt7b.h>
 #include <Fonts/FreeSansBold9pt7b.h>
 #include <Fonts/FreeSans12pt7b.h>
 #include <Fonts/FreeSansBold12pt7b.h>
@@ -13,8 +12,7 @@ MenuDemo::MenuDemo(FeatherDisplay& display) : _display(display) {
 
 }
 
-bool MenuDemo::initializeMenu(ScrollingMenu16& menu,
-                              char labels[][MenuSettings::MAX_LABEL_CHARS],
+bool MenuDemo::initializeMenu(char labels[][MenuSettings::MAX_LABEL_CHARS],
                               MenuSettings axis,
                               uint16_t width,
                               uint16_t height,
@@ -31,28 +29,27 @@ bool MenuDemo::initializeMenu(ScrollingMenu16& menu,
                               int16_t cheatH,
                               uint8_t scrollSpeed) {
 
-  // these are the public setup functions for the menu component
-  menu.setScrollSpeed(scrollSpeed);
-  menu.setMenuSize(width, height);
-  menu.setAxis(axis);
-  menu.setColors(background, text, highlight, locked);
-  menu.setCustomFont(font);
-  menu.setMenuItemGap(itemGap);
-  menu.setHighlightStyle(highlightStyle);
-  menu.setHighlightCheats(cheatX, cheatY, cheatW, cheatH);
+  // Configure the single menu instance using the selected example settings.
+  _menu.setScrollSpeed(scrollSpeed);
+  _menu.setMenuSize(width, height);
+  _menu.setAxis(axis);
+  _menu.setColors(background, text, highlight, locked);
+  _menu.setCustomFont(font);
+  _menu.setMenuItemGap(itemGap);
+  _menu.setHighlightStyle(highlightStyle);
+  _menu.setHighlightCheats(cheatX, cheatY, cheatW, cheatH);
 
-  if (!menu.setLabels(labels, MENU_ITEM_COUNT)) {
-    return reportMenuError(menu);
+  if (!_menu.setLabels(labels, MENU_ITEM_COUNT)) {
+    return reportMenuError(_menu);
   }
-  if (!menu.init()) {
-    return reportMenuError(menu);
+  if (!_menu.init()) {
+    return reportMenuError(_menu);
   }
 
   _selectedIndex = 0;
   _display.clear();
-  
   drawActiveMenu();
-  
+
   return true;
 }
 
@@ -63,71 +60,69 @@ bool MenuDemo::reportMenuError(const ScrollingMenu16& menu) {
 }
 
 bool MenuDemo::initMenu() {
-  _activeMenu = 0;
-  return initializeMenu(_menu0, _labels, MenuSettings::VERTICAL,
+  _menuDrawX = 0;
+  _menuDrawY = 0;
+  _menuDrawWidth = 140;
+  _menuDrawHeight = 135;
+
+  return initializeMenu(_labels, MenuSettings::VERTICAL,
                         140, 135, 0x0fa0, 0x0927, 0x9090, 0xf800,
                         &FreeSansBold9pt7b, 16,
                         MenuSettings::HIGHLIGHT_STYLE_BOX, 0, -1, 0, 5, 0);
 }
 
 bool MenuDemo::initMenu1() {
-  _activeMenu = 1;
-  return initializeMenu(_menu1, _dateLabels, MenuSettings::VERTICAL,
+  _menuDrawX = TFT_WIDTH - 160;
+  _menuDrawY = 0;
+  _menuDrawWidth = 80;
+  _menuDrawHeight = 135;
+
+  return initializeMenu(_dateLabels, MenuSettings::VERTICAL,
                         80, 135, 0xb7bf, 0x7b41, 0x8c49, 0xf800,
                         &FreeSans12pt7b, 13,
                         MenuSettings::HIGHLIGHT_STYLE_LINE);
 }
 
 bool MenuDemo::initMenu2() {
-  _activeMenu = 2;
-  return initializeMenu(_menu2, _dateLabels, MenuSettings::HORIZONTAL,
+  _menuDrawX = 0;
+  _menuDrawY = 30;
+  _menuDrawWidth = TFT_WIDTH;
+  _menuDrawHeight = 36;
+
+  return initializeMenu(_dateLabels, MenuSettings::HORIZONTAL,
                         TFT_WIDTH, 36, 0x95b2, 0xf7e0, 0xfae0, 0xf800,
                         &FreeSansBold12pt7b, 13,
                         MenuSettings::HIGHLIGHT_STYLE_ARROW, -3, 1, 10, 3);
 }
 
 bool MenuDemo::initMenu3() {
-  _activeMenu = 3;
-  return initializeMenu(_menu3, _capitalLabels, MenuSettings::HORIZONTAL,
+  _menuDrawX = 0;
+  _menuDrawY = TFT_HEIGHT - 80;
+  _menuDrawWidth = TFT_WIDTH;
+  _menuDrawHeight = 40;
+
+  return initializeMenu(_capitalLabels, MenuSettings::HORIZONTAL,
                         TFT_WIDTH, 40, 0xfd5e, 0x0801, 0xFFFF, 0xf800,
                         &lexdigital_78pt7b, 13,
                         MenuSettings::HIGHLIGHT_STYLE_LINE, 0, 3, 1, 0);
 }
 
-// small lookup to get access to the appropriate menu
-ScrollingMenu16& MenuDemo::activeMenu() {
-  switch (_activeMenu) {
-    case 1: return _menu1;
-    case 2: return _menu2;
-    case 3: return _menu3;
-    default: return _menu0;
-  }
-}
-
 void MenuDemo::update() {
-  activeMenu().updateMenu();
+  _menu.updateMenu();
   drawActiveMenu();
 }
 
 void MenuDemo::drawActiveMenu() {
-  Adafruit_ST7789& tft = _display.tft();
-  GFXcanvas16* canvas = activeMenu().canvas[0];
+  GFXcanvas16* canvas = _menu.canvas[0];
   if (canvas == nullptr) return;
 
-  switch (_activeMenu) {
-    case 1:
-      tft.drawRGBBitmap(TFT_WIDTH - 160, 0, canvas->getBuffer(), 80, TFT_HEIGHT);
-      break;
-    case 2:
-      tft.drawRGBBitmap(0, 30, canvas->getBuffer(), TFT_WIDTH, 36);
-      break;
-    case 3:
-      tft.drawRGBBitmap(0, TFT_HEIGHT - 80, canvas->getBuffer(), TFT_WIDTH, 40);
-      break;
-    default:
-      tft.drawRGBBitmap(0, 0, canvas->getBuffer(), 140, TFT_HEIGHT);
-      break;
-  }
+  _display.tft().drawRGBBitmap(
+    _menuDrawX,
+    _menuDrawY,
+    canvas->getBuffer(),
+    _menuDrawWidth,
+    _menuDrawHeight
+  );
 }
 
 void MenuDemo::moveSelection(int8_t direction) {
@@ -139,14 +134,14 @@ void MenuDemo::moveSelection(int8_t direction) {
 
   if (nextIndex != _selectedIndex) {
     _selectedIndex = nextIndex;
-    activeMenu().slideToIndex(_selectedIndex);
+    _menu.slideToIndex(_selectedIndex);
   }
 }
 
 void MenuDemo::selectItem() {
-  activeMenu().lockIndex(activeMenu().getSelectedIndex());
+  _menu.lockIndex(_menu.getSelectedIndex());
 }
 
-int32_t MenuDemo::getSelectedItemIndex() {
-  return activeMenu().getLockedIndex();
+uint32_t MenuDemo::getSelectedItemIndex() {
+  return _menu.getLockedIndex();
 }
