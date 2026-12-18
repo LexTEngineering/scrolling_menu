@@ -16,7 +16,9 @@ bool RotaryEncoder::begin() {
   }
 
   _seesaw.pinMode(SWITCH_PIN, INPUT_PULLUP);
+  
   delay(10);
+
   _seesaw.setGPIOInterrupts((uint32_t)1 << SWITCH_PIN, 1);
   _seesaw.enableEncoderInterrupt();
   _encoderPosition = _seesaw.getEncoderPosition();
@@ -26,6 +28,7 @@ bool RotaryEncoder::begin() {
 }
 
 bool RotaryEncoder::poll(int8_t& direction, bool& buttonPressed) {
+  
   direction = 0;
   buttonPressed = false;
 

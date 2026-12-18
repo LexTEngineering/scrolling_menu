@@ -9,8 +9,8 @@
 #define TFT_WIDTH  240
 #define TFT_HEIGHT 135
 
-MenuDemo::MenuDemo(FeatherDisplay& display)
-  : _display(display) {
+MenuDemo::MenuDemo(FeatherDisplay& display) : _display(display) {
+
 }
 
 bool MenuDemo::initializeMenu(ScrollingMenu16& menu,
@@ -30,6 +30,8 @@ bool MenuDemo::initializeMenu(ScrollingMenu16& menu,
                               int16_t cheatW,
                               int16_t cheatH,
                               uint8_t scrollSpeed) {
+
+  // these are the public setup functions for the menu component
   menu.setScrollSpeed(scrollSpeed);
   menu.setMenuSize(width, height);
   menu.setAxis(axis);
@@ -48,7 +50,9 @@ bool MenuDemo::initializeMenu(ScrollingMenu16& menu,
 
   _selectedIndex = 0;
   _display.clear();
+  
   drawActiveMenu();
+  
   return true;
 }
 
@@ -90,6 +94,7 @@ bool MenuDemo::initMenu3() {
                         MenuSettings::HIGHLIGHT_STYLE_LINE, 0, 3, 1, 0);
 }
 
+// small lookup to get access to the appropriate menu
 ScrollingMenu16& MenuDemo::activeMenu() {
   switch (_activeMenu) {
     case 1: return _menu1;
@@ -140,4 +145,8 @@ void MenuDemo::moveSelection(int8_t direction) {
 
 void MenuDemo::selectItem() {
   activeMenu().lockIndex(activeMenu().getSelectedIndex());
+}
+
+int32_t MenuDemo::getSelectedItemIndex() {
+  return activeMenu().getLockedIndex();
 }

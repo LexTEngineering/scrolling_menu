@@ -18,6 +18,7 @@ public:
   void update();
   void moveSelection(int8_t direction);
   void selectItem();
+  uint32_t getSelectedItemIndex();
 
 private:
   static constexpr uint8_t MENU_ITEM_COUNT = 10;

@@ -3,8 +3,8 @@
 #define TFT_WIDTH  240
 #define TFT_HEIGHT 135
 
-FeatherDisplay::FeatherDisplay()
-  : _tft(TFT_CS, TFT_DC, TFT_RST) {
+FeatherDisplay::FeatherDisplay() : _tft(TFT_CS, TFT_DC, TFT_RST) {
+
 }
 
 void FeatherDisplay::begin() {

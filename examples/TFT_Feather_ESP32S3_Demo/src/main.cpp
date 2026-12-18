@@ -15,10 +15,10 @@ void setup() {
   display.begin();
 
   // Choose ONE menu configuration. Comment out the others.
-  // if (!menuDemo.initMenu()) while (true) delay(1000); // Vertical menu with box highlight
+  if (!menuDemo.initMenu()) while (true) delay(1000); // Vertical menu with box highlight
   // if (!menuDemo.initMenu1()) while (true) delay(1000);  // Vertical menu with line highlight
   // if (!menuDemo.initMenu2()) while (true) delay(1000);  // Horizontal menu with arrow highlight
-  if (!menuDemo.initMenu3()) while (true) delay(1000);  // Horizontal menu with custom font
+  // if (!menuDemo.initMenu3()) while (true) delay(1000);  // Horizontal menu with custom font
 
   if (!rotary.begin()) {
     while (true) delay(1000);
@@ -27,6 +27,10 @@ void setup() {
 
 // ------------------------------------------------------------------------------------
 void loop() {
+  static uint64_t runEveryMicro = 10000; 
+  static uint64_t lastFrameMs = millis();
+  
+  uint64_t now = millis();
   int8_t direction = 0;
   bool buttonPressed = false;
 
@@ -39,6 +43,9 @@ void loop() {
     }
   }
 
+  // only call up the update ever 10 MS or so
+  if (now - lastFrameMs < runEveryMicro) return; 
+  lastFrameMs = now;
+  
   menuDemo.update();
-  delay(10);
 }
