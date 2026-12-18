@@ -1,0 +1,30 @@
+{
+  "name": "ScrollingMenu",
+  "version": "1.0.0",
+  "description": "Animated horizontal and vertical scrolling menus for Adafruit GFX displays.",
+  "keywords": [
+    "menu",
+    "display",
+    "Adafruit GFX",
+    "embedded"
+  ],
+  "authors": [
+    {
+      "name": "Lex Talkington"
+    }
+  ],
+  "frameworks": [
+    "arduino"
+  ],
+  "platforms": [
+    "espressif32",
+    "atmelavr",
+    "atmelsam"
+  ],
+  "dependencies": [
+    {
+      "owner": "adafruit",
+      "name": "Adafruit GFX Library"
+    }
+  ]
+}

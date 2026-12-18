@@ -1,0 +1,12 @@
+# Personal archives and experimental material
+/~archive/
+/~scratchspace/
+
+# PlatformIO
+.pio/
+
+# Visual Studio Code
+.vscode/
+
+# macOS metadata
+.DS_Store
