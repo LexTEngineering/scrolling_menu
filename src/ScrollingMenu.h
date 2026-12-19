@@ -60,8 +60,8 @@ class ScrollingMenu {
     
   protected:  
 
-    uint16_t _w;
-    uint16_t _h;
+    uint16_t _w = 0;
+    uint16_t _h = 0;
 
     uint16_t _clr_back            = 0x0000;
     uint16_t _clr_text            = 0xFFFF;
@@ -104,9 +104,9 @@ class ScrollingMenu {
     float   _easePos              = 0.33;
     float   _easeHL               = 0.50;
     
-    GFXfont *_gfxFont; // pointer to custom font
+    GFXfont *_gfxFont = nullptr; // pointer to custom font
     
-    char (*_labels)[MenuSettings::MAX_LABEL_CHARS]; // array of labels
+    char (*_labels)[MenuSettings::MAX_LABEL_CHARS] = nullptr; // owned copy of menu labels
     
     uint16_t findLabelWorH(char *txt, Adafruit_GFX *canv, bool getHeight);
     void dressCanvas(Adafruit_GFX *canv, GFXfont *gfxFont);
@@ -152,7 +152,7 @@ class ScrollingMenu16 : public ScrollingMenu {
     void disableHighlight();
     bool destroy();
     
-    GFXcanvas16 *canvas[3]; // I'm using an array to store the canvases. background canvas, text canvas, copy of text canvas (for locking/unlocking a highlight image)
+    GFXcanvas16 *canvas[3] = { nullptr, nullptr, nullptr }; // background, menu, and clean menu canvases
     
   protected:
     
@@ -177,7 +177,7 @@ class ScrollingMenu1 : public ScrollingMenu {
     void disableHighlight();
     bool destroy();
 
-    GFXcanvas1 *canvas[3]; // I'm using an array to store the canvases. background canvas, text canvas, copy of text canvas (for locking/unlocking a highlight image)
+    GFXcanvas1 *canvas[3] = { nullptr, nullptr, nullptr }; // background, menu, and clean menu canvases
     
   protected:
   

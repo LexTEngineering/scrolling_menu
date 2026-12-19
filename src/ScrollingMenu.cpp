@@ -2,10 +2,13 @@
 
 // -------------------------------------------------------------------------------------------------------------------------
 // -------------------------------------------------------------------------------------------------------------------------
-ScrollingMenu::ScrollingMenu() { }
-ScrollingMenu::ScrollingMenu(uint16_t w, uint16_t h) { _w = w; _h = h; }
-ScrollingMenu::ScrollingMenu(uint16_t w, uint16_t h, MenuSettings axis) { _w = w; _h = h; _axis = axis; }
-ScrollingMenu::~ScrollingMenu() { }
+ScrollingMenu::ScrollingMenu() = default;
+ScrollingMenu::ScrollingMenu(uint16_t w, uint16_t h) : _w(w), _h(h) { }
+ScrollingMenu::ScrollingMenu(uint16_t w, uint16_t h, MenuSettings axis) : _w(w), _h(h), _axis(axis) { }
+ScrollingMenu::~ScrollingMenu() {
+  delete[] _labels;
+  _labels = nullptr;
+}
 // ---------------------------------------------------------------------------
 bool ScrollingMenu::init() { return true; }
 // ---------------------------------------------------------------------------
@@ -113,36 +116,25 @@ void ScrollingMenu::prevIndex() {
 
 // ---------------------------------------------------------------------------
 bool ScrollingMenu::setLabels(char (*labels)[MenuSettings::MAX_LABEL_CHARS], uint16_t labelTotal) {
-  
-  // Serial.println("ScrollingMenu::setLabels()...");
-  bool success = true;
-  
-  if(labels == NULL) {
-    // Serial.println("ScrollingMenu::setLabels()...!!! labels == NULL");
-    success = false;
+
+  if(labels == nullptr || labelTotal == 0 || labelTotal > 255) {
     memcpy(errorString, ERR_3, sizeof(ERR_3));
-    return success;
+    return false;
   }
-  
-  // check if _labels exists at all — this is in order to clear the array so that we can reinitialize the instance.
-  if(_labels != NULL) {
-    // ATTEMPTING TO RESET THE MENU!!! 
-    // Serial.print("_labels isn't NULL!!! _labels[0] = ");
-    // Serial.println(_labels[0]);
-    // Serial.print("_labels length = "); Serial.println( ( sizeof(_labels)/sizeof(_labels[0]) ) );
-    //
-    // Serial.print("ATTEMPTING TO RESET THE MENU!!!\nCalling destroy(), hold on for a crash....");
-    destroy();
-    
+
+  // Reset any existing canvases and owned labels before replacing the data.
+  destroy();
+
+  _labels = new char[labelTotal][MenuSettings::MAX_LABEL_CHARS];
+  if(_labels == nullptr) {
+    _labelTotal = 0;
+    return false;
   }
-  
-  _labels = new char[labelTotal][MenuSettings::MAX_LABEL_CHARS]; // generate new array based on length of argument array
+
   _labelTotal = labelTotal;
-  
-  // Serial.println("ScrollingMenu::setLabels() END ");
-  memcpy(_labels, labels, (_labelTotal * MenuSettings::MAX_LABEL_CHARS) );  // copy argument array into allocated memory.
-  // Serial.println("ScrollingMenu::setLabels() success = "); Serial.println(success);
-  return success;
+  memcpy(_labels, labels, (static_cast<size_t>(labelTotal) * MenuSettings::MAX_LABEL_CHARS));
+  errorString[0] = '\0';
+  return true;
 }
 // ---------------------------------------------------------------------------
 void ScrollingMenu::setColors(uint16_t clr_back, uint16_t clr_text) {
@@ -243,28 +235,29 @@ char* ScrollingMenu::getVersion() {
   // return "v0.984"; // 2015.05.30 v0.984 HL and lock drawings moved to functions
   // return "v0.991"; // 2015.05.30 Cleaned up code, tested NEED TO WORK ON DESTRUCTORS, reverted arrows
   // char version[10] = "v0.993" // 2025.05.31 Refactor to allow client to 'reset' menu to any other settings and then calling setLabels(); and init(); again
-  
   // 2025.07.02 0.994 
   // Added HIGHLIGHT_STYLE_NONE option. 
   // Added getItemStopPosition(uint8_t itemId) to overdraw the canvases wihtin the client :) A hack to make scrolling pages.
   // Added getMenuSize().
-  
   // char version[10] = "v0.994"; // 2025.07.13 Working version with first use in Countdown Clock
-  
-  char version[10] = "v0.995"; // Adding disableHighlight(); to remove the highlight....
+  // char version[10] = "v0.995"; // Adding disableHighlight(); to remove the highlight....
+  char version[10] = "v0.996"; // Addressing destruction methods, nullptrs and memory cleanup
   return version; 
 }
 // ---------------------------------------------------------------------------
 bool ScrollingMenu::destroy() {
-  
-  // delete the labels array
   delete[] _labels;
-  
-  // reset indexes
+  _labels = nullptr;
+  _labelTotal = 0;
+
   _isAnimating = false;
-  _menuIndex = _lockedIndex = -1;
+  _menuIndex = -1;
+  _lockedIndex = -1;
   _menuSize = 0;
-  
+  _mainPosTarget = _mainPosCurrent = 0;
+  _linePosTarget = _linePosCurrent = 0;
+  _lineSizeTarget = _lineSizeCurrent = 0;
+
   return true;
 }
 // ---------------------------------------------------------------------------
@@ -585,30 +578,37 @@ void ScrollingMenu::drawLockGraphicHorizontal(Adafruit_GFX *canv, int16_t nudgeV
 // -------------------------------------------------------------------------------------------------------------------------
 // -------------------------------------------------------------------------------------------------------------------------
 // -------------------------------------------------------------------------------------------------------------------------
-ScrollingMenu16::ScrollingMenu16() {}
+ScrollingMenu16::ScrollingMenu16() = default;
 ScrollingMenu16::ScrollingMenu16(uint16_t w, uint16_t h) : ScrollingMenu(w, h) { }
 ScrollingMenu16::ScrollingMenu16(uint16_t w, uint16_t h, MenuSettings axis) : ScrollingMenu(w, h, axis) { }
-ScrollingMenu16::~ScrollingMenu16() { }
+ScrollingMenu16::~ScrollingMenu16() { destroy(); }
 // ---------------------------------------------------------------------------
 bool ScrollingMenu16::init() {
-  if(_w <= 0 || _h <= 0) {
-    memcpy(errorString, ERR_0, sizeof(ERR_0) );
+  if(_w == 0 || _h == 0) {
+    memcpy(errorString, ERR_0, sizeof(ERR_0));
     return false;
   }
-  
-  // Serial.print("(_labels[0] == 0) = "); Serial.println((_labels[0] == 0));
-  // Serial.print("  strlen(_labels[0]) = "); Serial.println(strlen(_labels[0]));
-  if (strlen(_labels[0]) == 0 || _labels[0] == 0) {
-    memcpy(errorString, ERR_1, sizeof(ERR_1) );
+  if(_labels == nullptr || _labelTotal == 0) {
+    memcpy(errorString, ERR_2, sizeof(ERR_2));
     return false;
   }
-  if (_labels == NULL || _labels[0] == NULL) {
-    memcpy(errorString, ERR_2, sizeof(ERR_2) );
+  if(_labels[0][0] == '\0') {
+    memcpy(errorString, ERR_1, sizeof(ERR_1));
     return false;
   }
-  
+
+  // Release old canvases if init() is called again, without discarding labels.
+  for(uint8_t i = 0; i < 3; ++i) {
+    delete canvas[i];
+    canvas[i] = nullptr;
+  }
+
   canvas[0] = new GFXcanvas16(_w,_h); // This is the background canvas
-   
+  if(canvas[0] == nullptr) {
+    memcpy(errorString, ERR_0, sizeof(ERR_0));
+    return false;
+  }
+
   // REMOVED: Set the default font reference to &FreeSansBold9pt7b if client hasn't set one via setCustomFont()
   if(!_gfxFont) {
     // _gfxFont = (GFXfont *) &FreeSansBold9pt7b;
@@ -623,6 +623,15 @@ bool ScrollingMenu16::init() {
     canvas[1] = new GFXcanvas16(_menuSize, _h); // Create menu item canvas
     canvas[2] = new GFXcanvas16(_menuSize, _h); // Create a copy of this canvase to be used with locking a highlight on the menu. 
   } 
+
+  if(canvas[0] == nullptr || canvas[1] == nullptr || canvas[2] == nullptr) {
+    memcpy(errorString, ERR_0, sizeof(ERR_0));
+    for(uint8_t i = 0; i < 3; ++i) {
+      delete canvas[i];
+      canvas[i] = nullptr;
+    }
+    return false;
+  }
 
   dressCanvas(canvas[1], _gfxFont);  // Dress canvas with user-selected sytles...
   
@@ -698,31 +707,11 @@ void ScrollingMenu16::disableHighlight() {
 }
 // ---------------------------------------------------------------------------
 bool ScrollingMenu16::destroy() {
-  
+  for(uint8_t i = 0; i < 3; ++i) {
+    delete canvas[i];
+    canvas[i] = nullptr;
+  }
   ScrollingMenu::destroy();
-      
-  // Testing various destructions...  
-  // Serial.println("ScrollingMenu16::destroy() a");
-  canvas[0]->fillScreen(0x0000);
-  // Serial.println("ScrollingMenu16::destroy() b");
-  canvas[1]->fillScreen(0x0000);
-  canvas[2]->fillScreen(0x0000);
-  // Serial.println("ScrollingMenu16::destroy() c");
-  delete canvas[2];
-  delete canvas[1];
-  delete canvas[0];
-  
-  
-  
-  // Serial.println("ScrollingMenu16::destroy() d");
-  // delete myArray[i]; // Deallocate the memory pointed to by myArray[i]
-  // delete[] canvas;
-  // Serial.println("ScrollingMenu16::destroy() e");
-  
-  
-  //Serial.println("ScrollingMenu16::destroy() f");
-  // _gfxFont = NULL;
-  //Serial.println("ScrollingMenu16::destroy() g");
   return true;
 }
 
@@ -732,14 +721,35 @@ bool ScrollingMenu16::destroy() {
 // -------------------------------------------------------------------------------------------------------------------------
 // -------------------------------------------------------------------------------------------------------------------------
 // -------------------------------------------------------------------------------------------------------------------------
-ScrollingMenu1::ScrollingMenu1() {}
-ScrollingMenu1::ScrollingMenu1(uint8_t w, uint8_t h) : ScrollingMenu(w, h) {  }
+ScrollingMenu1::ScrollingMenu1() = default;
+ScrollingMenu1::ScrollingMenu1(uint8_t w, uint8_t h) : ScrollingMenu(w, h) { }
 ScrollingMenu1::ScrollingMenu1(uint16_t w, uint16_t h, MenuSettings axis) : ScrollingMenu(w, h, axis) { }
-ScrollingMenu1::~ScrollingMenu1() { }
+ScrollingMenu1::~ScrollingMenu1() { destroy(); }
 // ---------------------------------------------------------------------------
 bool ScrollingMenu1::init() {
-  
+  if(_w == 0 || _h == 0) {
+    memcpy(errorString, ERR_0, sizeof(ERR_0));
+    return false;
+  }
+  if(_labels == nullptr || _labelTotal == 0) {
+    memcpy(errorString, ERR_2, sizeof(ERR_2));
+    return false;
+  }
+  if(_labels[0][0] == '\0') {
+    memcpy(errorString, ERR_1, sizeof(ERR_1));
+    return false;
+  }
+
+  for(uint8_t i = 0; i < 3; ++i) {
+    delete canvas[i];
+    canvas[i] = nullptr;
+  }
+
   canvas[0] = new GFXcanvas1(_w,_h);
+  if(canvas[0] == nullptr) {
+    memcpy(errorString, ERR_0, sizeof(ERR_0));
+    return false;
+  }
   
   if(!_gfxFont) {
     _gfxFont = NULL; // use default font due to pixel size on OLEDs  
@@ -757,6 +767,15 @@ bool ScrollingMenu1::init() {
     canvas[2] = new GFXcanvas1(_menuSize, _h); // Create a copy of this canvase to be used with locking a highlight on the menu. 
   }
     
+  if(canvas[0] == nullptr || canvas[1] == nullptr || canvas[2] == nullptr) {
+    memcpy(errorString, ERR_0, sizeof(ERR_0));
+    for(uint8_t i = 0; i < 3; ++i) {
+      delete canvas[i];
+      canvas[i] = nullptr;
+    }
+    return false;
+  }
+
   dressCanvas(canvas[1], _gfxFont);  // Dress canvas with user-selected sytles...
   
   if(_axis == MenuSettings::VERTICAL) {
@@ -833,26 +852,10 @@ void ScrollingMenu1::disableHighlight() {
 
 // ---------------------------------------------------------------------------
 bool ScrollingMenu1::destroy() {
-  
+  for(uint8_t i = 0; i < 3; ++i) {
+    delete canvas[i];
+    canvas[i] = nullptr;
+  }
   ScrollingMenu::destroy();
-  // Testing various destructions...  
-  // Serial.println("ScrollingMenu16::destroy() a");
-  canvas[0]->fillScreen(0x0000);
-  // Serial.println("ScrollingMenu16::destroy() b");
-  canvas[1]->fillScreen(0x0000);
-  canvas[2]->fillScreen(0x0000);
-  // Serial.println("ScrollingMenu16::destroy() c");
-  delete canvas[2];
-  delete canvas[1];
-  delete canvas[0];
-  // Serial.println("ScrollingMenu16::destroy() d");
-  // delete myArray[i]; // Deallocate the memory pointed to by myArray[i]
-  // delete[] canvas;
-  // Serial.println("ScrollingMenu16::destroy() e");
-  delete[] _labels;
-  // Serial.println("ScrollingMenu16::destroy() f");
-  // _gfxFont = NULL;
-  // Serial.println("ScrollingMenu16::destroy() g");
   return true;
 }
-

@@ -31,7 +31,7 @@ private:
 
   char _labels[MENU_ITEM_COUNT][MenuSettings::MAX_LABEL_CHARS] = {
     "Reset Wifi", "Set New Date", "Wifi Status", "Utc Offsets", "Info",
-    "Reset Wifi", "Set New Date", "Wifi Status", "Utc Offsets", "Info"
+    "Another Item", "Ninja Kick", "Shallot", "Whodunit", "Whatever Lever"
   };
   char _capitalLabels[MENU_ITEM_COUNT][MenuSettings::MAX_LABEL_CHARS] = {
     "RESET WIFI", "SET NEW DATE", "WIFI STATUS", "UTC OFFSETS", "INFO",

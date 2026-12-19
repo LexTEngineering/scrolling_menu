@@ -18,8 +18,8 @@ void setup() {
 
   // Choose ONE menu configuration. Comment out the others.
   // if (!menuDemo.initMenu()) while (true) delay(1000); // Vertical menu with box highlight
-  // if (!menuDemo.initMenu1()) while (true) delay(1000);  // Vertical menu with line highlight
-  if (!menuDemo.initMenu2()) while (true) delay(1000);  // Horizontal menu with arrow highlight
+  if (!menuDemo.initMenu1()) while (true) delay(1000);  // Vertical menu with line highlight
+  // if (!menuDemo.initMenu2()) while (true) delay(1000);  // Horizontal menu with arrow highlight
   // if (!menuDemo.initMenu3()) while (true) delay(1000);  // Horizontal menu with custom font
 
   if (!rotary.begin()) {
