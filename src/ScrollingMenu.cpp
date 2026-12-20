@@ -534,7 +534,7 @@ void ScrollingMenu::drawHighlightGraphicVertical(Adafruit_GFX *canv, int16_t nud
     
     int16_t vA_x1, vA_y1, vA_x2, vA_y2, vA_x3, vA_y3;
     getHLVertArrow(&vA_x1, &vA_y1, &vA_x2, &vA_y2, &vA_x3, &vA_y3);
-    canv->fillTriangle(vA_x1, vA_y1, vA_x2, vA_y2, vA_x3, vA_y3, _clr_hl);
+    canv->fillTriangle(vA_x1, vA_y1-nudgeValue-2, vA_x2, vA_y2-nudgeValue-2, vA_x3, vA_y3-nudgeValue-2, _clr_hl);
     
   } else if(_hl_style == MenuSettings::HIGHLIGHT_STYLE_LINE) {
     
@@ -580,9 +580,9 @@ void ScrollingMenu::drawLockGraphicVertical(Adafruit_GFX *canv, int16_t nudgeVal
     int16_t vA_x1, vA_y1, vA_x2, vA_y2, vA_x3, vA_y3;
     getHLVertArrow(&vA_x1, &vA_y1, &vA_x2, &vA_y2, &vA_x3, &vA_y3);
     
-    canv->fillTriangle(vA_x1, vA_y1-_mainPosTarget-2, vA_x2, vA_y2-_mainPosTarget-2, vA_x3, vA_y3-_mainPosTarget-2, _clr_lock);
-    canv->fillTriangle(vA_x1, vA_y1-_mainPosTarget+2, vA_x2, vA_y2-_mainPosTarget+2, vA_x3, vA_y3-_mainPosTarget+2, _clr_lock);
-    canv->fillTriangle(vA_x1, vA_y1-_mainPosTarget, vA_x2, vA_y2-_mainPosTarget, vA_x3, vA_y3-_mainPosTarget, _clr_lock);
+    canv->fillTriangle(vA_x1, vA_y1-_mainPosTarget-4-nudgeValue, vA_x2, vA_y2-_mainPosTarget-4-nudgeValue, vA_x3, vA_y3-_mainPosTarget-4-nudgeValue, _clr_lock);
+    // canv->fillTriangle(vA_x1, vA_y1-_mainPosTarget+2-nudgeValue, vA_x2, vA_y2-_mainPosTarget+2-nudgeValue, vA_x3, vA_y3-_mainPosTarget+2-nudgeValue, _clr_lock);
+    // canv->fillTriangle(vA_x1, vA_y1-_mainPosTarget-nudgeValue, vA_x2, vA_y2-_mainPosTarget-nudgeValue, vA_x3, vA_y3-_mainPosTarget-nudgeValue, _clr_lock);
     
   } else if(_hl_style == MenuSettings::HIGHLIGHT_STYLE_LINE) {
     
@@ -604,7 +604,9 @@ void ScrollingMenu::drawLockGraphicHorizontal(Adafruit_GFX *canv, int16_t nudgeV
   } else if(_hl_style == MenuSettings::HIGHLIGHT_STYLE_ARROW) {
   
     int16_t hA_x1, hA_y1, hA_x2, hA_y2, hA_x3, hA_y3;
+    
     getHLHorzArrow(&hA_x1, &hA_y1, &hA_x2, &hA_y2, &hA_x3, &hA_y3);
+    
     canv->fillTriangle(hA_x1-_mainPosTarget-2, hA_y1, hA_x2-_mainPosTarget-2, hA_y2, hA_x3-_mainPosTarget-2, hA_y3, _clr_lock);
     canv->fillTriangle(hA_x1-_mainPosTarget+2, hA_y1, hA_x2-_mainPosTarget+2, hA_y2, hA_x3-_mainPosTarget+2, hA_y3, _clr_lock);
     canv->fillTriangle(hA_x1-_mainPosTarget, hA_y1, hA_x2-_mainPosTarget, hA_y2, hA_x3-_mainPosTarget, hA_y3, _clr_lock);

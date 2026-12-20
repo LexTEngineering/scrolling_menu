@@ -67,9 +67,16 @@ bool MenuDemo::initMenu() {
   _menuDrawHeight = 135;
   _menuItemCount = _labelCount;
 
+  /*
+  &FreeSansBold9pt7b
+  &FreeSans12pt7b
+  &FreeSansBold12pt7b
+  &lexdigital_78pt7b
+  */
+
   return initializeMenu(_labels, _menuItemCount, MenuSettings::VERTICAL,
                         140, 135, 0x0fa0, 0x0927, 0x9090, 0xf800,
-                        &FreeSansBold9pt7b, 16,
+                        &lexdigital_78pt7b, 16,
                         MenuSettings::HIGHLIGHT_STYLE_ARROW, 0, -1, 0, 5, 0);
 }
 //  MenuSettings::HIGHLIGHT_STYLE_BOX
