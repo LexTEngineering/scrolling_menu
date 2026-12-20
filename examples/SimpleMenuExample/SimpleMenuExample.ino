@@ -11,32 +11,30 @@
 #define TFT_WIDTH   240
 #define TFT_HEIGHT  135
 
-const uint8_t TOTAL_MENU_ITEMS = 10;
-uint64_t      _MSEC; 
+uint64_t      _MSEC; // used for drawing every X millis
 
-// there is a built-in 'max' to the number of characters you can have in a label
-char menuLabels[TOTAL_MENU_ITEMS][MenuSettings::MAX_LABEL_CHARS] = {
+const uint8_t TOTAL_MENU_ITEMS = 10; // Total number of labels for your menu
+
+char menuLabels[TOTAL_MENU_ITEMS][MenuSettings::MAX_LABEL_CHARS] = { // there is a built-in 'max' to the number of characters you can have in a label
   "Reset Wifi",
-  "Set New Date",
+  "Set Date",
   "Wifi Status",
   "Utc Offsets",
   "Info",
   "Reset Wifi",
-  "Set New Date",
-  "Wifi Status",
-  "Utc Offsets",
-  "Info"
+  "Sys Mon",
+  "42",
+  "Ninja",
+  "Dipper"
 };
-
-Adafruit_ST7789 tft = Adafruit_ST7789(TFT_CS, TFT_DC, TFT_RST); // TFT instance
 
 // These are definted in the setup based on which menu example you want to look at
 uint8_t menu_width = 0;
 uint8_t menu_height = 0; 
-
 uint8_t menu_x = 0;
 uint8_t menu_y = 0; 
 
+Adafruit_ST7789 tft = Adafruit_ST7789(TFT_CS, TFT_DC, TFT_RST); // TFT instance
 ScrollingMenu16 menu = ScrollingMenu16(); // menu instance
 
 // ------------------------------------------------------------------------------------
@@ -54,21 +52,16 @@ void setup() {
 
   delay(10); // let pins settle
 
-  // ---------------- initialize TFT on adafruit esp32-s3 reverse TFT feather board
   tft.init(TFT_HEIGHT, TFT_WIDTH);  // Init ST7789 240x135
   tft.setRotation(3);
   tft.fillScreen(ST77XX_BLACK);
   
   Serial.println("TFT initialized...");
   
-  // ---------------- // initialize the menu instance
-  // Uncomment all three lines for this menu
-  // menu_width = TFT_WIDTH;
-  // menu_height = 40; 
+  // HORIZONTAL EXAMPLE
   // initHorizontalMenu();
 
-  menu_width = 140;
-  menu_height = 135; 
+  // VERTICAL EXAMPLE
   initVerticalMenu(); 
   
 }
@@ -126,20 +119,18 @@ void runMenuTests(uint32_t now) {
     case 7 : menu.slideToIndex(4); break;
     case 8 : menu.unlockIndex(); break;
     case 9 : menu.slideToIndex(6); break;
-    
     default : 
       break;
-    
-    
   }
-
   currentItemShowing++; // increment the test id
   if(currentItemShowing >= totalItemsToShowYou) currentItemShowing = 0;
-  
 }
 
 // ------------------------------------------------------------------------------------
 void initVerticalMenu() {
+  // define a rectangular width and height for your menu 
+  menu_width = 140;
+  menu_height = 135; 
   
   // Set all the customizations prior to calling init()
   menu.setScrollSpeed(0);                                // OPTIONAL: Scroll speeds available: 0,1,2,3 — three is the fastest.
@@ -170,6 +161,10 @@ void initVerticalMenu() {
 
 // ------------------------------------------------------------------------------------
 void initHorizontalMenu() {
+  // define a rectangular width and height for your menu
+  menu_width = TFT_WIDTH;
+  menu_height = 40; 
+  
   menu.setScrollSpeed(1);
   menu.setMenuSize(menu_width, menu_height);
   menu.setAxis(MenuSettings::HORIZONTAL);
