@@ -25,6 +25,7 @@ private:
   static constexpr uint8_t _labelCount =    10; 
   static constexpr uint8_t _capitalCount =  8;
   static constexpr uint8_t _dateCount =     14;
+  static constexpr uint8_t _stateCount =    28;
 
   FeatherDisplay& _display;
 
@@ -44,7 +45,12 @@ private:
     "2025", "2024", "2023", "2022", "2021", "2020", "2019", "2018", "2017", "2016", "2015", "2014", "2013", "2012"
   };
 
-  uint8_t _menuItemCount = 0;
+  char _stateLabels[_stateCount][MenuSettings::MAX_LABEL_CHARS] = {"Alabama", "Alaska", "Arizona", "Arkansas", 
+    "California", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", 
+    "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", 
+    "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada" };
+  
+    uint8_t _menuItemCount = 0;
   int16_t _selectedIndex = 0;
 
   // Position used to draw the active menu canvas on the TFT.

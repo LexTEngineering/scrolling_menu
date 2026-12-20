@@ -715,10 +715,12 @@ void ScrollingMenu16::updateMenu() {
       // This draws the containing the text layer canvas (canvas[1]) on to the main background canvas (canvas[0]) ... the text canvas also has a background fill.
       canvas[0]->drawRGBBitmap(0, _mainPosCurrent, canvas[1]->getBuffer(), _w, _menuSize); // whole menu
       drawHighlightGraphicVertical(canvas[0], 3);
+      
     } else { //---------------- MenuSettings::HORIZONTAL
       // This draws the containing the text layer canvas (canvas[1]) on to the main background canvas (canvas[0]) ... the text canvas also has a background fill.
       canvas[0]->drawRGBBitmap(_mainPosCurrent, 0, canvas[1]->getBuffer(), _menuSize, _h); // whole menu
       drawHighlightGraphicHorizontal(canvas[0], 2);
+      
     }
     checkTargetDestinations();
   }

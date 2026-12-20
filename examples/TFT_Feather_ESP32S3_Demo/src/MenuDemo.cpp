@@ -70,7 +70,7 @@ bool MenuDemo::initMenu() {
   return initializeMenu(_labels, _menuItemCount, MenuSettings::VERTICAL,
                         140, 135, 0x0fa0, 0x0927, 0x9090, 0xf800,
                         &FreeSansBold9pt7b, 16,
-                        MenuSettings::HIGHLIGHT_STYLE_BOX, 0, -1, 0, 5, 0);
+                        MenuSettings::HIGHLIGHT_STYLE_ARROW, 0, -1, 0, 5, 0);
 }
 //  MenuSettings::HIGHLIGHT_STYLE_BOX
 
@@ -92,12 +92,12 @@ bool MenuDemo::initMenu2() {
   _menuDrawY = 30;
   _menuDrawWidth = TFT_WIDTH;
   _menuDrawHeight = 36;
-  _menuItemCount = _dateCount;
+  _menuItemCount = _stateCount;
 
-  return initializeMenu(_dateLabels, _menuItemCount, MenuSettings::HORIZONTAL,
+  return initializeMenu(_stateLabels, _menuItemCount, MenuSettings::HORIZONTAL,
                         TFT_WIDTH, 36, 0x95b2, 0xf7e0, 0xfae0, 0xf800,
-                        &FreeSansBold12pt7b, 13,
-                        MenuSettings::HIGHLIGHT_STYLE_ARROW, -3, 1, 10, 3);
+                        &FreeSansBold12pt7b, 20,
+                        MenuSettings::HIGHLIGHT_STYLE_LINE, -3, 1, 10, 3);
 }
 
 bool MenuDemo::initMenu3() {
@@ -123,13 +123,7 @@ void MenuDemo::drawActiveMenu() {
   GFXcanvas16* canvas = _menu.canvas[0];
   if (canvas == nullptr) return;
 
-  _display.tft().drawRGBBitmap(
-    _menuDrawX,
-    _menuDrawY,
-    canvas->getBuffer(),
-    _menuDrawWidth,
-    _menuDrawHeight
-  );
+  _display.tft().drawRGBBitmap( _menuDrawX, _menuDrawY, canvas->getBuffer(), _menuDrawWidth, _menuDrawHeight );
 }
 
 void MenuDemo::moveSelection(int8_t direction) {

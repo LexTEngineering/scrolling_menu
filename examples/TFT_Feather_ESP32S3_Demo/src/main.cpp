@@ -17,7 +17,7 @@ void setup() {
   display.begin();
 
   // Choose ONE menu configuration. Comment out the others.
-   if (!menuDemo.initMenu()) while (true) delay(1000); // Vertical menu with box highlight
+  if (!menuDemo.initMenu()) while (true) delay(1000); // Vertical menu with box highlight
   // if (!menuDemo.initMenu1()) while (true) delay(1000);  // Vertical menu with line highlight
   // if (!menuDemo.initMenu2()) while (true) delay(1000);  // Horizontal menu with arrow highlight
   // if (!menuDemo.initMenu3()) while (true) delay(1000);  // Horizontal menu with custom font
@@ -29,7 +29,7 @@ void setup() {
 
 // ------------------------------------------------------------------------------------
 void loop() {
-  static uint64_t runEveryMicro = 10000; 
+  static uint64_t runEveryMicro = 10000; // ~10ms 
   static uint64_t lastFrameMs = 0;
   uint64_t now = esp_timer_get_time();
 
