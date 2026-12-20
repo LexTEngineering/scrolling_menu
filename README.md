@@ -157,7 +157,7 @@ Each label must be null-terminated within `MenuSettings::MAX_LABEL_CHARS` (64 ch
 | `setMenuItemLRMargin(uint16_t margin)` | Sets the left/right margin used by vertical menus. |
 | `setScrollSpeed(uint8_t speed)` | Selects an animation speed preset: `0` slow, `1` medium, `2` fast (default), `3` fastest. |
 | `setHighlightStyle(MenuSettings style)` | Selects line, arrow, box, or no highlight. |
-| `setHighlightCheats(int16_t x, int16_t y, int16_t w, int16_t h)` | Applies positional and dimensional adjustments to the highlight graphic. |
+| `setHighlightCheats(int16_t x, int16_t y, int16_t w, int16_t h)` | Applies positional and dimensional adjustments to the highlight graphic. For example, if you want your highlight box to move to the left a few pixels and get one pixel taller and wider setHighlightCheats(-3, 0, 1, 1), you would use this to add these values, in pixels, to the highlight  |
 
 Set configuration before calling `init()` so the canvas is built with the intended settings. If changing configuration after initialization, reinitialize the menu as appropriate.
 
