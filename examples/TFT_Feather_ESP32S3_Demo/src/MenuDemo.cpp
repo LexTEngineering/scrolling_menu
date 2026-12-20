@@ -75,7 +75,7 @@ bool MenuDemo::initMenu() {
   */
 
   return initializeMenu(_labels, _menuItemCount, MenuSettings::VERTICAL,
-                        140, 135, 0x0fa0, 0x0927, 0x9090, 0xf800,
+                        _menuDrawWidth, _menuDrawHeight, 0x0fa0, 0x0927, 0x9090, 0xf800,
                         &lexdigital_78pt7b, 16,
                         MenuSettings::HIGHLIGHT_STYLE_BOX, 0, -1, 0, 5, 0);
 }
@@ -89,7 +89,7 @@ bool MenuDemo::initMenu1() {
   _menuItemCount = _dateCount;
 
   return initializeMenu(_dateLabels, _menuItemCount, MenuSettings::VERTICAL,
-                        80, 135, 0xb7bf, 0x7b41, 0x8c49, 0xf800,
+                        _menuDrawWidth, _menuDrawHeight, 0xb7bf, 0x7b41, 0x8c49, 0xf800,
                         &FreeSans12pt7b, 13,
                         MenuSettings::HIGHLIGHT_STYLE_LINE);
 }
@@ -107,7 +107,7 @@ bool MenuDemo::initMenu2() {
   _menuItemCount = _stateCount;
 
   return initializeMenu(_stateLabels, _menuItemCount, MenuSettings::HORIZONTAL,
-                        TFT_WIDTH, 36, 0x95b2, 0xf7e0, 0xFFFF, 0xf800,
+                        _menuDrawWidth, _menuDrawHeight, 0x95b2, 0xf7e0, 0xFFFF, 0xf800,
                         &FreeSans12pt7b, 24,
                         MenuSettings::HIGHLIGHT_STYLE_BOX, -2, 0, 5, 4);
 }
@@ -120,7 +120,7 @@ bool MenuDemo::initMenu3() {
   _menuItemCount = _capitalCount;
 
   return initializeMenu(_capitalLabels, _menuItemCount, MenuSettings::HORIZONTAL,
-                        TFT_WIDTH, 40, 0xfd5e, 0x0000, 0xffc0, 0xe815,
+                        _menuDrawWidth, _menuDrawHeight, 0xfd5e, 0x0000, 0xffc0, 0xe815,
                         &lexdigital_78pt7b, 13,
                         MenuSettings::HIGHLIGHT_STYLE_LINE, 0, 3, 1, 0);
 }

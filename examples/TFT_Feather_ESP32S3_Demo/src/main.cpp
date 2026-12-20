@@ -1,12 +1,19 @@
 #include <Arduino.h>
 #include "FeatherDisplay.h"
+#include "OLEDDisplay.h"
 #include "MenuDemo.h"
+#include "OLEDMenuDemo.h"
 #include "RotaryEncoder.h"
+
+
 
 FeatherDisplay display;
 MenuDemo menuDemo(display);
-RotaryEncoder rotary;
 
+OLEDDisplay oled;
+OLEDMenuDemo oledMenuDemo(oled);
+
+RotaryEncoder rotary;
 
 
 // ------------------------------------------------------------------------------------
@@ -16,11 +23,20 @@ void setup() {
 
   display.begin();
 
+  oled.begin();
+
   // Choose ONE menu configuration. Comment out the others.
   // if (!menuDemo.initMenu()) while (true) delay(1000); // Vertical menu with box highlight
   // if (!menuDemo.initMenu1()) while (true) delay(1000);  // Vertical menu with line highlight
-  if (!menuDemo.initMenu2()) while (true) delay(1000);  // Horizontal menu with arrow highlight
-  // if (!menuDemo.initMenu3()) while (true) delay(1000);  // Horizontal menu with custom font
+  // if (!menuDemo.initMenu2()) while (true) delay(1000);  // Horizontal menu with arrow highlight
+  if (!menuDemo.initMenu3()) while (true) delay(1000);  // Horizontal menu with custom font
+
+  // Choose ONE menu configuration for the i2c OLED. Comment out the others.
+  // if (!oledMenuDemo.initMenu()) while (true) delay(1000); // Vertical menu with box highlight
+  // if (!oledMenuDemo.initMenu1()) while (true) delay(1000);  // Vertical menu with line highlight
+  // if (!oledMenuDemo.initMenu2()) while (true) delay(1000);  // Horizontal menu with arrow highlight
+  if (!oledMenuDemo.initMenu3()) while (true) delay(1000);  // Horizontal menu with custom font
+
 
   if (!rotary.begin()) {
     while (true) delay(1000);
@@ -43,11 +59,14 @@ void loop() {
   if (rotary.poll(direction, buttonPressed)) {
     if (direction != 0) {
       menuDemo.moveSelection(direction);
+      oledMenuDemo.moveSelection(direction);
     }
     if (buttonPressed) {
       menuDemo.selectItem();
+      oledMenuDemo.selectItem();
     }
   }
 
   menuDemo.update();
+  oledMenuDemo.update();
 }

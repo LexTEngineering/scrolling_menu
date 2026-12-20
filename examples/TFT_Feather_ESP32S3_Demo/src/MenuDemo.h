@@ -6,7 +6,8 @@
 #include "FeatherDisplay.h"
 
 class MenuDemo {
-public:
+
+  public:
   explicit MenuDemo(FeatherDisplay& display);
 
   // Uncomment exactly one of these in main.cpp to choose a menu style.
