@@ -77,9 +77,9 @@ bool MenuDemo::initMenu() {
   return initializeMenu(_labels, _menuItemCount, MenuSettings::VERTICAL,
                         140, 135, 0x0fa0, 0x0927, 0x9090, 0xf800,
                         &lexdigital_78pt7b, 16,
-                        MenuSettings::HIGHLIGHT_STYLE_ARROW, 0, -1, 0, 5, 0);
+                        MenuSettings::HIGHLIGHT_STYLE_BOX, 0, -1, 0, 5, 0);
 }
-//  MenuSettings::HIGHLIGHT_STYLE_BOX
+
 
 bool MenuDemo::initMenu1() {
   _menuDrawX = TFT_WIDTH - 160;
@@ -93,7 +93,12 @@ bool MenuDemo::initMenu1() {
                         &FreeSans12pt7b, 13,
                         MenuSettings::HIGHLIGHT_STYLE_LINE);
 }
-
+/*
+  &FreeSansBold9pt7b
+  &FreeSans12pt7b
+  &FreeSansBold12pt7b
+  &lexdigital_78pt7b
+  */
 bool MenuDemo::initMenu2() {
   _menuDrawX = 0;
   _menuDrawY = 30;
@@ -102,9 +107,9 @@ bool MenuDemo::initMenu2() {
   _menuItemCount = _stateCount;
 
   return initializeMenu(_stateLabels, _menuItemCount, MenuSettings::HORIZONTAL,
-                        TFT_WIDTH, 36, 0x95b2, 0xf7e0, 0xfae0, 0xf800,
-                        &FreeSansBold12pt7b, 20,
-                        MenuSettings::HIGHLIGHT_STYLE_LINE, -3, 1, 10, 3);
+                        TFT_WIDTH, 36, 0x95b2, 0xf7e0, 0xFFFF, 0xf800,
+                        &FreeSans12pt7b, 24,
+                        MenuSettings::HIGHLIGHT_STYLE_BOX, -2, 0, 5, 4);
 }
 
 bool MenuDemo::initMenu3() {

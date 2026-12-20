@@ -528,7 +528,7 @@ void ScrollingMenu::drawHighlightGraphicVertical(Adafruit_GFX *canv, int16_t nud
       
     int16_t vBx, vBy, vBw, vBh;
     getHLVertBox(&vBx, &vBy, &vBw, &vBh);
-    canv->drawRect(vBx, vBy, vBw, vBh, _clr_hl);
+    canv->drawRect(vBx, vBy-1, vBw, vBh, _clr_hl);
   
   } else if(_hl_style == MenuSettings::HIGHLIGHT_STYLE_ARROW) {
     
@@ -572,8 +572,8 @@ void ScrollingMenu::drawLockGraphicVertical(Adafruit_GFX *canv, int16_t nudgeVal
       
     int16_t vBx, vBy, vBw, vBh;
     getHLVertBox(&vBx, &vBy, &vBw, &vBh);
-    canv->drawRect(vBx, vBy-_mainPosTarget, vBw, vBh, _clr_lock);
-    canv->drawRect(vBx-1, vBy-_mainPosTarget-1, vBw+2, vBh+2, _clr_lock);
+    canv->drawRect(vBx, vBy-_mainPosTarget-1, vBw, vBh, _clr_lock);
+    canv->drawRect(vBx-1, vBy-_mainPosTarget-2, vBw+2, vBh+2, _clr_lock);
   
   } else if(_hl_style == MenuSettings::HIGHLIGHT_STYLE_ARROW) {
     
