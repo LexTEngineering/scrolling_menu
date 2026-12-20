@@ -66,7 +66,6 @@ void loop() {
       oledMenuDemo.selectItem();
     }
   }
-
   menuDemo.update();
   oledMenuDemo.update();
 }

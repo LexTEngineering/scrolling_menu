@@ -203,7 +203,7 @@ void ScrollingMenu::setMenuItemLRMargin(uint16_t marg) {
 }
 // ---------------------------------------------------------------------------
 void ScrollingMenu::setCustomFont(const GFXfont *f) {
-  _gfxFont = (GFXfont *)f;
+  _gfxFont = f;
 }
 // ---------------------------------------------------------------------------
 void ScrollingMenu::setHighlightCheats(int16_t x, int16_t y, int16_t w, int16_t h) {
@@ -242,39 +242,19 @@ void ScrollingMenu::setScrollSpeed(uint8_t s) {
 }
 
 // ---------------------------------------------------------------------------
-int32_t ScrollingMenu::getSelectedIndex() { 
+int32_t ScrollingMenu::getSelectedIndex() const { 
   return _menuIndex;
 }
 
 // ---------------------------------------------------------------------------
-int32_t ScrollingMenu::getLockedIndex() { 
+int32_t ScrollingMenu::getLockedIndex() const { 
   return _lockedIndex;
 }
 // ---------------------------------------------------------------------------
-char* ScrollingMenu::getVersion() {
-  // Don't change the versions!
-  // return "v0.90"; // 2025.05.23
-  // return "v0.91"; // 2025.05.23 forcing highlight to center
-  // return "v0.93"; // 2025.05.25 adding public 'cheat' function to customize the highlight position and size
-  // return "v0.94"; // 2025.05.26 added third highlight-color to the setColor method. 
-  // return "v0.94"; // 2025.05.26 added third highlight-color to the setColor method. 
-  // return "v0.95"; // 2025.05.26 arrow style implemented with cheat values available. Started box style, AND began removing jumpToIndex Code, found a shortcut :)
-  // return "v0.96"; // 2015.05.26 Box style implemented with cheat values available (and necessary).
-  // return "v0.97"; // 2015.05.27 Destructors effort and memory testing
-  // return "v0.98"; // 2015.05.29 Code clean-up, especially within updateMenu() - added error checking to setLabels().
-  // return "v0.982"; // 2015.05.30 Have lock working - needs code cleanup
-  // return "v0.983"; // 2015.05.30 Fixed horizontal menu problem with narrow aperture
-  // return "v0.984"; // 2015.05.30 v0.984 HL and lock drawings moved to functions
-  // return "v0.991"; // 2015.05.30 Cleaned up code, tested NEED TO WORK ON DESTRUCTORS, reverted arrows
-  // char version[10] = "v0.993" // 2025.05.31 Refactor to allow client to 'reset' menu to any other settings and then calling setLabels(); and init(); again
-  // 2025.07.02 0.994 
-  // Added HIGHLIGHT_STYLE_NONE option. 
-  // Added getItemStopPosition(uint8_t itemId) to overdraw the canvases wihtin the client :) A hack to make scrolling pages.
-  // Added getMenuSize().
-  // char version[10] = "v0.994"; // 2025.07.13 Working version with first use in Countdown Clock
-  // char version[10] = "v0.995"; // Adding disableHighlight(); to remove the highlight....
-  char version[10] = "v0.996"; // Addressing destruction methods, nullptrs and memory cleanup
-  return version; 
+const char* ScrollingMenu::getVersion() const {
+  // String literals have static storage duration, so this remains valid
+  // after the function returns.
+  return "v0.996";
 }
 // ---------------------------------------------------------------------------
 bool ScrollingMenu::destroy() {
@@ -293,18 +273,18 @@ bool ScrollingMenu::destroy() {
   return true;
 }
 // ---------------------------------------------------------------------------
-uint16_t ScrollingMenu::getItemStopPosition(uint8_t itemId) {
+uint16_t ScrollingMenu::getItemStopPosition(uint8_t itemId) const {
   if(itemId >= _labelTotal || _labels == nullptr) return 0;
   return _menuPosStops[itemId];
 }
 
 // ---------------------------------------------------------------------------
-uint16_t ScrollingMenu::getMenuSize() {
+uint16_t ScrollingMenu::getMenuSize() const {
   return _menuSize;
 }
 
 // ---------------------------------------------------------------------------
-uint16_t ScrollingMenu::findLabelWorH(char *txt, Adafruit_GFX *canv, bool getHeight) {
+uint16_t ScrollingMenu::findLabelWorH(const char *txt, Adafruit_GFX *canv, bool getHeight) const {
   int16_t x1, y1;
   uint16_t w, h;
   canv->getTextBounds(txt, 0, 0, &x1, &y1, &w, &h);
@@ -315,7 +295,7 @@ uint16_t ScrollingMenu::findLabelWorH(char *txt, Adafruit_GFX *canv, bool getHei
   }
 }
 // ---------------------------------------------------------------------------
-void ScrollingMenu::dressCanvas(Adafruit_GFX *canv, GFXfont *gfxFont) {
+void ScrollingMenu::dressCanvas(Adafruit_GFX *canv, const GFXfont *gfxFont) {
   canv->fillScreen(_clr_back);
   canv->setFont(gfxFont);
   canv->setTextColor(_clr_text);

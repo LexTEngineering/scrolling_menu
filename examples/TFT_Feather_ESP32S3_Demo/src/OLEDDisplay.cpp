@@ -16,9 +16,7 @@ void OLEDDisplay::begin() {
   _oled.setTextWrap(false);
   // _oled.setContrast(200); // dim display
   _oled.clearDisplay();
-  // _oled.fillCircle(OLED_WIDTH/2, OLED_HEIGHT/2, 6, 1);
   _oled.display();
-
   Serial.println(F("OLED initialized."));
 }
 

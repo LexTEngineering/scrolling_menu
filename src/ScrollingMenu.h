@@ -5,8 +5,8 @@
 #include <Adafruit_GFX.h>
 
 enum MenuSettings {
-    HORIZONTAL              = 0, // flag to denote a vertical scrolling menu
-    VERTICAL                = 1, // flag to denote a horizontal scrolling menu
+    HORIZONTAL              = 0, // horizontal scrolling menu
+    VERTICAL                = 1, // vertical scrolling menu
     
     HIGHLIGHT_STYLE_LINE    = 30, // flags to choose the highlight sytle
     HIGHLIGHT_STYLE_ARROW   = 31,
@@ -35,8 +35,8 @@ class ScrollingMenu {
     virtual void disableHighlight() = 0;
     virtual bool destroy() = 0;
     
-    uint16_t getItemStopPosition(uint8_t itemId);
-    uint16_t getMenuSize();
+    uint16_t getItemStopPosition(uint8_t itemId) const;
+    uint16_t getMenuSize() const;
     void slideToIndex(uint8_t ind);
     void nextIndex();
     void prevIndex();
@@ -52,9 +52,9 @@ class ScrollingMenu {
     void setHighlightCheats(int16_t x, int16_t y, int16_t w, int16_t h);
     void setHighlightStyle(MenuSettings style);
     void setScrollSpeed(uint8_t s);
-    int32_t getSelectedIndex();
-    int32_t getLockedIndex();
-    char * getVersion();
+    int32_t getSelectedIndex() const;
+    int32_t getLockedIndex() const;
+    const char * getVersion() const;
     
     char errorString[MenuSettings::MAX_ERROR_CHARS] = "";
     
@@ -104,12 +104,12 @@ class ScrollingMenu {
     float   _easePos              = 0.33;
     float   _easeHL               = 0.50;
     
-    GFXfont *_gfxFont = nullptr; // pointer to custom font
+    const GFXfont *_gfxFont = nullptr; // pointer to custom font
     
     char (*_labels)[MenuSettings::MAX_LABEL_CHARS] = nullptr; // owned copy of menu labels
     
-    uint16_t findLabelWorH(char *txt, Adafruit_GFX *canv, bool getHeight);
-    void dressCanvas(Adafruit_GFX *canv, GFXfont *gfxFont);
+    uint16_t findLabelWorH(const char *txt, Adafruit_GFX *canv, bool getHeight) const;
+    void dressCanvas(Adafruit_GFX *canv, const GFXfont *gfxFont);
     bool calcMenuDimensions(Adafruit_GFX *canv);
     bool isValidIndex(uint8_t ind) const;
     bool isValidAxis() const;
