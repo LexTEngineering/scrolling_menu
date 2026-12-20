@@ -106,7 +106,7 @@ The canvas transfer method depends on the display driver. For a monochrome Adafr
 `updateMenu()` is nonblocking. The application controls how often it is called; the library does not insert a delay into the application loop.
 
 ## Hardware Example
-![ScrollingMenu hardware demonstration](images/scrolling-menu-hardware.jpg)
+![ScrollingMenu hardware demonstration](images/display_setup.png)
 
 ## API reference
 
