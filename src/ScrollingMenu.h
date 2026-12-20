@@ -32,7 +32,6 @@ class ScrollingMenu {
     virtual void jumpToIndex(uint8_t ind) = 0; 
     virtual void lockIndex(uint8_t ind) = 0; 
     virtual void unlockIndex() = 0;
-    virtual void disableHighlight() = 0;
     virtual bool destroy() = 0;
     
     uint16_t getItemStopPosition(uint8_t itemId) const;
@@ -153,7 +152,6 @@ class ScrollingMenu16 : public ScrollingMenu {
     void jumpToIndex(uint8_t ind);
     void lockIndex(uint8_t ind); 
     void unlockIndex(); 
-    void disableHighlight();
     bool destroy();
     
     GFXcanvas16 *canvas[3] = { nullptr, nullptr, nullptr }; // background, menu, and clean menu canvases
@@ -178,7 +176,6 @@ class ScrollingMenu1 : public ScrollingMenu {
     void jumpToIndex(uint8_t ind);
     void lockIndex(uint8_t ind); 
     void unlockIndex(); 
-    void disableHighlight();
     bool destroy();
 
     GFXcanvas1 *canvas[3] = { nullptr, nullptr, nullptr }; // background, menu, and clean menu canvases

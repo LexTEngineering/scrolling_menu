@@ -93,12 +93,7 @@ bool MenuDemo::initMenu1() {
                         &lexdigital_78pt7b, 13,
                         MenuSettings::HIGHLIGHT_STYLE_LINE);
 }
-/*
-  &FreeSansBold9pt7b
-  &FreeSans12pt7b
-  &FreeSansBold12pt7b
-  &lexdigital_78pt7b
-  */
+
 bool MenuDemo::initMenu2() {
   _menuDrawX = 0;
   _menuDrawY = 30;

@@ -17,19 +17,15 @@ void ScrollingMenu::updateMenu() {
   if(_isAnimating == true) {
     
     // Main animation easing:
-    _mainPosCurrent += (_mainPosTarget-_mainPosCurrent)*_easeHL; // I switched the easing muliplier, shrug.
+    _mainPosCurrent += (_mainPosTarget-_mainPosCurrent)*_easeHL; // I switched the easing muliplier
     _lineSizeCurrent += (_lineSizeTarget-_lineSizeCurrent)*_easePos;
     _linePosCurrent += (_linePosTarget-_linePosCurrent)*_easePos;
-    // _mainPosCurrent += (_mainPosTarget-_mainPosCurrent)*_easeHL;
-    // _lineSizeCurrent += (_lineSizeTarget-_lineSizeCurrent)*_easeHL;
-    // _linePosCurrent += (_linePosTarget-_linePosCurrent)*_easeHL;
     
+    // SAVE: Used to establish _collisionMargin settings based on the easing values!
+    // Serial.print("_mainPosCurrent: "); Serial.println(_mainPosTarget);
+    // Serial.print("DISTANCE: "); Serial.println(abs(_mainPosTarget - _mainPosCurrent));
     
-    // SAVE THIS TRACE!!! USED TO ESTABLISH _collisionMargin settings based on the easing values!
-    // Serial.print("_mainPosCurrent--------------------------------- "); Serial.println(_mainPosTarget);
-    // Serial.print("DISTANCE--------------------------------- "); Serial.println(abs(_mainPosTarget - _mainPosCurrent));
-    
-    // The _collisionMargin is set specifically in relation what the _easeHL and _easePos values are. 
+    // The _collisionMargin is set explicitly in relation to what the _easeHL and _easePos values are. 
     // I'm forcing the last few steps to target here... this helps prevent positioning 'jitters' when the math 
     // can't settle on the Current values ending up at the Target values.
     if(abs(_mainPosTarget - _mainPosCurrent) <= _collisionMargin) {
@@ -59,10 +55,9 @@ void ScrollingMenu::updateMenu() {
         _linePosCurrent = _linePosTarget;
       }
     }
-    
-    //Serial.print("_mainPosCurrent: "); Serial.print(_mainPosCurrent); Serial.print(" | "); Serial.print(_mainPosTarget); Serial.println(" :_mainPosTarget");
   }
 }
+
 // ---------------------------------------------------------------------------
 void ScrollingMenu::jumpToIndex(uint8_t ind) { 
   if(!isValidIndex(ind)) return;
@@ -80,21 +75,20 @@ void ScrollingMenu::jumpToIndex(uint8_t ind) {
   _lineSizeTarget = _lineSizeCurrent = _menuItemSize[_menuIndex]+_menuHLWidthCheat + ((_axis == MenuSettings::VERTICAL) ? _hl_cheat_h : _hl_cheat_w);
   _linePosTarget = _linePosCurrent = (_menuPosStops[_menuIndex]-xpos) + ((_axis == MenuSettings::VERTICAL) ? _hl_cheat_y : _hl_cheat_x);
 }
+
 // ---------------------------------------------------------------------------
 void ScrollingMenu::lockIndex(uint8_t ind) {
   if(!isValidIndex(ind)) return;
   // There can only be one locked index at any one time... will explore multiple locked indexes later.
   _lockedIndex = ind; // drawing happens in subclass
 }
+
 // ---------------------------------------------------------------------------
 void ScrollingMenu::unlockIndex() {
   // There can only be one locked index at any one time... will explore multiple locked indexes later.
   _lockedIndex = -1; // drawing happens in subclass
 }
-// ---------------------------------------------------------------------------
-void ScrollingMenu::disableHighlight() {
-  // _menuIndex = -1;
-}
+
 // ---------------------------------------------------------------------------
 void ScrollingMenu::slideToIndex(uint8_t ind) { 
   if(!isValidIndex(ind)) return;
@@ -112,6 +106,7 @@ void ScrollingMenu::slideToIndex(uint8_t ind) {
   
   _isAnimating = true; // This allows updateMenu to animate / draw the graphics 
 }
+
 // ---------------------------------------------------------------------------
 void ScrollingMenu::nextIndex() { 
   if(_labelTotal == 0 || _menuIndex < 0 || _menuIndex >= _labelTotal) return;
@@ -122,6 +117,7 @@ void ScrollingMenu::nextIndex() {
   }
   slideToIndex(_menuIndex);
 }
+
 // ---------------------------------------------------------------------------
 void ScrollingMenu::prevIndex() { 
   if(_labelTotal == 0 || _menuIndex < 0 || _menuIndex >= _labelTotal) return;
@@ -164,27 +160,33 @@ bool ScrollingMenu::setLabels(char (*labels)[MenuSettings::MAX_LABEL_CHARS], uin
   errorString[0] = '\0';
   return true;
 }
+
 // ---------------------------------------------------------------------------
 void ScrollingMenu::setColors(uint16_t clr_back, uint16_t clr_text) {
   _clr_back = clr_back;
   _clr_text = _clr_hl = clr_text;
 }
+// ---------------------------------------------------------------------------
 void ScrollingMenu::setColors(uint16_t clr_back, uint16_t clr_text, uint16_t clr_hl) {
   _clr_back = clr_back;
   _clr_text = clr_text;
   _clr_hl = _clr_lock = clr_hl;
 }
+
+// ---------------------------------------------------------------------------
 void ScrollingMenu::setColors(uint16_t clr_back, uint16_t clr_text, uint16_t clr_hl, uint16_t clr_lock) {
   _clr_back = clr_back;
   _clr_text = clr_text;
   _clr_hl = clr_hl;
   _clr_lock = clr_lock;
 }
+
 // ---------------------------------------------------------------------------
 void ScrollingMenu::setMenuSize(uint16_t w, uint16_t h) {
   _w = w;
   _h = h;
 }
+
 // ---------------------------------------------------------------------------
 void ScrollingMenu::setAxis(MenuSettings axis) {
   if(axis != MenuSettings::HORIZONTAL && axis != MenuSettings::VERTICAL) {
@@ -193,18 +195,22 @@ void ScrollingMenu::setAxis(MenuSettings axis) {
   }
   _axis = axis;
 } 
+
 // ---------------------------------------------------------------------------
 void ScrollingMenu::setMenuItemGap(uint16_t gap) {
   _menuItemGap = gap;
 }
+
 // ---------------------------------------------------------------------------
 void ScrollingMenu::setMenuItemLRMargin(uint16_t marg) {
   _menuItemLRMargin = marg;
 }
+
 // ---------------------------------------------------------------------------
 void ScrollingMenu::setCustomFont(const GFXfont *f) {
   _gfxFont = f;
 }
+
 // ---------------------------------------------------------------------------
 void ScrollingMenu::setHighlightCheats(int16_t x, int16_t y, int16_t w, int16_t h) {
   _hl_cheat_x = x;
@@ -212,6 +218,7 @@ void ScrollingMenu::setHighlightCheats(int16_t x, int16_t y, int16_t w, int16_t 
   _hl_cheat_w = w;
   _hl_cheat_h = h;
 }
+
 // ---------------------------------------------------------------------------
 void ScrollingMenu::setHighlightStyle(MenuSettings style) {
   // Check that the style passed actually exists, default to line.
@@ -225,6 +232,7 @@ void ScrollingMenu::setHighlightStyle(MenuSettings style) {
     _hl_style = MenuSettings::HIGHLIGHT_STYLE_LINE;
   }
 }
+
 // ---------------------------------------------------------------------------
 // PASS: 0, 1, 2, 3 for SLOW, MEDIUM, FAST, FASTEST
 void ScrollingMenu::setScrollSpeed(uint8_t s) {
@@ -238,7 +246,6 @@ void ScrollingMenu::setScrollSpeed(uint8_t s) {
     case 3  : _collisionMargin = 6; _easePos = 0.50;  _easeHL = 0.66; break;     // FASTEST  
     default : _collisionMargin = 5; _easePos = 0.33;  _easeHL = 0.50; break;     // DEFAULT IS FAST
   }
-  
 }
 
 // ---------------------------------------------------------------------------
@@ -250,12 +257,14 @@ int32_t ScrollingMenu::getSelectedIndex() const {
 int32_t ScrollingMenu::getLockedIndex() const { 
   return _lockedIndex;
 }
+
 // ---------------------------------------------------------------------------
 const char* ScrollingMenu::getVersion() const {
   // String literals have static storage duration, so this remains valid
   // after the function returns.
   return "v0.997";
 }
+
 // ---------------------------------------------------------------------------
 bool ScrollingMenu::destroy() {
   delete[] _labels;
@@ -272,6 +281,7 @@ bool ScrollingMenu::destroy() {
 
   return true;
 }
+
 // ---------------------------------------------------------------------------
 uint16_t ScrollingMenu::getItemStopPosition(uint8_t itemId) const {
   if(itemId >= _labelTotal || _labels == nullptr) return 0;
@@ -294,6 +304,7 @@ uint16_t ScrollingMenu::findLabelWorH(const char *txt, Adafruit_GFX *canv, bool 
     return w;
   }
 }
+
 // ---------------------------------------------------------------------------
 void ScrollingMenu::dressCanvas(Adafruit_GFX *canv, const GFXfont *gfxFont) {
   canv->fillScreen(_clr_back);
@@ -301,6 +312,7 @@ void ScrollingMenu::dressCanvas(Adafruit_GFX *canv, const GFXfont *gfxFont) {
   canv->setTextColor(_clr_text);
   canv->setTextWrap(false);
 }
+
 // ---------------------------------------------------------------------------
 bool ScrollingMenu::calcMenuDimensions(Adafruit_GFX *canv) {
   if(canv == nullptr || _labels == nullptr || _labelTotal == 0) return false;
@@ -327,13 +339,16 @@ bool ScrollingMenu::calcMenuDimensions(Adafruit_GFX *canv) {
   return true;
 }
 
+// ---------------------------------------------------------------------------
 bool ScrollingMenu::isValidIndex(uint8_t ind) const {
   return _labels != nullptr && _labelTotal > 0 && ind < _labelTotal;
 }
 
+// ---------------------------------------------------------------------------
 bool ScrollingMenu::isValidAxis() const {
   return _axis == MenuSettings::HORIZONTAL || _axis == MenuSettings::VERTICAL;
 }
+
 // ---------------------------------------------------------------------------
 void ScrollingMenu::buildMenuItemsHorz(Adafruit_GFX *canv, Adafruit_GFX *canvMenu) {
   // draw menu item labels 
@@ -358,6 +373,7 @@ void ScrollingMenu::buildMenuItemsHorz(Adafruit_GFX *canv, Adafruit_GFX *canvMen
     canvMenu->println(_labels[p]);
   }
 }
+
 // ---------------------------------------------------------------------------
 void ScrollingMenu::buildMenuItemsVert(Adafruit_GFX *canv, Adafruit_GFX *canvMenu) {
   // draw menu item labels 
@@ -741,13 +757,7 @@ void ScrollingMenu16::unlockIndex() {
   canvas[1]->drawRGBBitmap(0, 0, canvas[2]->getBuffer(), canvas[2]->width(), canvas[2]->height()); // Copy canvas[1] to canvas[2] to have a clean backup.
   _isAnimating = true; // this allows updateMenu to animate / draw the graphics directly to their target positions.
 }
-// ---------------------------------------------------------------------------
-void ScrollingMenu16::disableHighlight() {
-  ScrollingMenu::disableHighlight();
-  // canvas[1]->drawRGBBitmap(0, 0, canvas[2]->getBuffer(), canvas[2]->width(), canvas[2]->height()); // Copy canvas[1] to canvas[2] to have a clean backup.
-  // canvas[0]->drawRGBBitmap(0, 0, canvas[1]->getBuffer(), canvas[1]->width(), canvas[1]->height()); // Copy canvas[1] to canvas[2] to have a clean backup.
-  // _isAnimating = true; // this allows updateMenu to animate / draw the graphics directly to their target positions.
-}
+
 // ---------------------------------------------------------------------------
 bool ScrollingMenu16::destroy() {
   for(uint8_t i = 0; i < 3; ++i) {
@@ -758,16 +768,17 @@ bool ScrollingMenu16::destroy() {
   return true;
 }
 
+// ***************************************************************************
+// ******************SCROLLING MENU Monochrome *******************************
+// ***************************************************************************
 
-// -------------------------------------------------------------------------------------------------------------------------
-// -------------------------------------------------------------------------------------------------------------------------
-// -------------------------------------------------------------------------------------------------------------------------
-// -------------------------------------------------------------------------------------------------------------------------
-// -------------------------------------------------------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
 ScrollingMenu1::ScrollingMenu1() = default;
 ScrollingMenu1::ScrollingMenu1(uint8_t w, uint8_t h) : ScrollingMenu(w, h) { }
 ScrollingMenu1::ScrollingMenu1(uint16_t w, uint16_t h, MenuSettings axis) : ScrollingMenu(w, h, axis) { }
 ScrollingMenu1::~ScrollingMenu1() { destroy(); }
+
 // ---------------------------------------------------------------------------
 bool ScrollingMenu1::init() {
   if(!isValidAxis()) { memcpy(errorString, ERR_4, sizeof(ERR_4)); return false; }
@@ -847,6 +858,7 @@ bool ScrollingMenu1::init() {
   return true;
   
 }
+
 // ---------------------------------------------------------------------------
 void ScrollingMenu1::updateMenu() {  
   if(canvas[0] == nullptr || canvas[1] == nullptr || canvas[2] == nullptr) return;
@@ -864,12 +876,14 @@ void ScrollingMenu1::updateMenu() {
     checkTargetDestinations();
   }
 } 
+
 // ---------------------------------------------------------------------------
 void ScrollingMenu1::jumpToIndex(uint8_t ind) {
   if(!isValidIndex(ind) || canvas[0] == nullptr || canvas[1] == nullptr || canvas[2] == nullptr) return;
   ScrollingMenu::jumpToIndex(ind);
   _isAnimating = true; // this allows updateMenu to animate / draw the graphics directly to their target positions.
 }
+
 // ---------------------------------------------------------------------------
 void ScrollingMenu1::lockIndex(uint8_t ind) {
   if(!isValidIndex(ind) || canvas[0] == nullptr || canvas[1] == nullptr || canvas[2] == nullptr) return;
@@ -890,6 +904,7 @@ void ScrollingMenu1::lockIndex(uint8_t ind) {
   // Last, begin animating to see if everythign updates on screen.... ??????
   _isAnimating = true; // this allows updateMenu to animate / draw the graphics directly to their target positions.
 }
+
 // ---------------------------------------------------------------------------
 void ScrollingMenu1::unlockIndex() {
   if(canvas[1] == nullptr || canvas[2] == nullptr) { ScrollingMenu::unlockIndex(); return; }
@@ -897,13 +912,6 @@ void ScrollingMenu1::unlockIndex() {
   // Draw canvas[2] to canvas[1] to erase a legacy locked index....
   canvas[1]->drawBitmap(0, 0, canvas[2]->getBuffer(), canvas[2]->width(), canvas[2]->height(), 1, 0); // draw menu canvas to the background canvas
   _isAnimating = true; // this allows updateMenu to animate / draw the graphics directly to their target positions.
-}
-// ---------------------------------------------------------------------------
-void ScrollingMenu1::disableHighlight() {
-  ScrollingMenu::disableHighlight();
-  // canvas[1]->drawBitmap(0, 0, canvas[2]->getBuffer(), canvas[2]->width(), canvas[2]->height(), 1, 0); // draw menu canvas to the background canvas
-  // canvas[0]->drawBitmap(0, 0, canvas[1]->getBuffer(), canvas[1]->width(), canvas[1]->height(), 1, 0); // draw menu canvas to the background canvas
-  // _isAnimating = true; // this allows updateMenu to animate / draw the graphics directly to their target positions.
 }
 
 // ---------------------------------------------------------------------------

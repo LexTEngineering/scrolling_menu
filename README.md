@@ -168,7 +168,6 @@ For `ScrollingMenu16`, color arguments use 16-bit color values compatible with t
 | `jumpToIndex(uint8_t index)` | Immediately moves selection to the requested item. |
 | `lockIndex(uint8_t index)` | Locks the specified item and displays the locked highlight. |
 | `unlockIndex()` | Removes the locked selection. |
-| `disableHighlight()` | Disables the active highlight. |
 | `int32_t getSelectedIndex() const` | Returns the current selected index. |
 | `int32_t getLockedIndex() const` | Returns the locked index, or `-1` when no item is locked. |
 | `uint16_t getItemStopPosition(uint8_t itemId) const` | Returns the calculated position for an item; returns `0` for an invalid index. |
