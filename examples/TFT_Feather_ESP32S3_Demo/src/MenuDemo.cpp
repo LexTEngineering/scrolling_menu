@@ -70,7 +70,7 @@ bool MenuDemo::initMenu() {
   return initializeMenu(_labels, _menuItemCount, MenuSettings::VERTICAL,
                         140, 135, 0x0fa0, 0x0927, 0x9090, 0xf800,
                         &FreeSansBold9pt7b, 16,
-                        MenuSettings::HIGHLIGHT_STYLE_LINE, 0, -1, 0, 5, 0);
+                        MenuSettings::HIGHLIGHT_STYLE_BOX, 0, -1, 0, 5, 0);
 }
 //  MenuSettings::HIGHLIGHT_STYLE_BOX
 

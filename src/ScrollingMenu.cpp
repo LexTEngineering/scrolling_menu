@@ -67,6 +67,13 @@ void ScrollingMenu::updateMenu() {
 void ScrollingMenu::jumpToIndex(uint8_t ind) { 
   if(!isValidIndex(ind)) return;
   _menuIndex = ind;
+
+  // Use the selected vertical label's measurements for highlight geometry.
+  if(_axis == MenuSettings::VERTICAL) {
+    _txtHeight = _menuItemSize[_menuIndex];
+    _menuItemBaseLine = _txtHeight + (_gfxFont ? 3 : 0);
+  }
+
   int32_t xpos = getXPosByIndex(_menuIndex);
   _mainPosTarget = _mainPosCurrent = -xpos;
   
@@ -92,6 +99,13 @@ void ScrollingMenu::disableHighlight() {
 void ScrollingMenu::slideToIndex(uint8_t ind) { 
   if(!isValidIndex(ind)) return;
   _menuIndex = ind;
+
+  // Keep vertical highlight dimensions synchronized with the selected label.
+  if(_axis == MenuSettings::VERTICAL) {
+    _txtHeight = _menuItemSize[_menuIndex];
+    _menuItemBaseLine = _txtHeight + (_gfxFont ? 3 : 0);
+  }
+
   _mainPosTarget = -getXPosByIndex(_menuIndex);
   _lineSizeTarget = _menuItemSize[_menuIndex]+_menuHLWidthCheat + ((_axis == MenuSettings::VERTICAL) ? _hl_cheat_h : _hl_cheat_w);
   _linePosTarget = (_menuPosStops[_menuIndex]+_mainPosTarget) + ((_axis == MenuSettings::VERTICAL) ? _hl_cheat_y : _hl_cheat_x);;
@@ -371,19 +385,20 @@ void ScrollingMenu::buildMenuItemsVert(Adafruit_GFX *canv, Adafruit_GFX *canvMen
     // Serial.print("_menuPosStops[p]+_menuItemGap ----> "); Serial.println(_menuPosStops[p]+_menuItemGap);
     uint16_t xp = _menuItemLRMargin;
     uint16_t yp = _menuPosStops[p];
-    uint16_t th = _txtHeight = findLabelWorH(_labels[p], canv, true);
+    uint16_t th = findLabelWorH(_labels[p], canv, true);
+    _menuHLWidthCheat = 0;
     // Serial.print("xp -- "); Serial.println(xp);
     // Serial.print("yp -- "); Serial.println(yp);
-    if(!_gfxFont || _gfxFont == NULL) {
-      // if using a default (NULL) font, the character registration is top-left 
+    if(_gfxFont == nullptr) {
+      // The built-in font uses a top-left cursor origin. Preserve that behavior.
       canvMenu->setCursor(xp, yp);
-      _menuItemBaseLine = th;
-      _menuHLWidthCheat = 0;
     } else {
-      // if using a custom font, the character registration is bottom-left
-      canvMenu->setCursor(xp, th + yp);   
-      _menuItemBaseLine = th+3;
-      _menuHLWidthCheat = 0;
+      // Custom GFX fonts use a baseline cursor. Align the actual glyph bounds
+      // with this item's allocated top position, including descenders.
+      int16_t x1, y1;
+      uint16_t w, h;
+      canv->getTextBounds(_labels[p], 0, 0, &x1, &y1, &w, &h);
+      canvMenu->setCursor(xp, static_cast<int16_t>(yp - y1));
     }
     canvMenu->println(_labels[p]);
   }
