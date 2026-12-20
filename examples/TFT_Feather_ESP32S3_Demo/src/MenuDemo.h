@@ -21,7 +21,10 @@ public:
   uint32_t getSelectedItemIndex();
 
 private:
-  static constexpr uint8_t MENU_ITEM_COUNT = 10;
+  
+  static constexpr uint8_t _labelCount =    10; 
+  static constexpr uint8_t _capitalCount =  8;
+  static constexpr uint8_t _dateCount =     14;
 
   FeatherDisplay& _display;
 
@@ -29,18 +32,19 @@ private:
   // configures this instance with one of the four example styles.
   ScrollingMenu16 _menu;
 
-  char _labels[MENU_ITEM_COUNT][MenuSettings::MAX_LABEL_CHARS] = {
+  char _labels[_labelCount][MenuSettings::MAX_LABEL_CHARS] = {
     "Reset Wifi", "Set New Date", "Wifi Status", "Utc Offsets", "Info",
-    "Another Item", "Ninja Kick", "Shallot", "Whodunit", "Whatever Lever"
+    "Another Item", "Ninja Kick", "Shallot", "Dapper", "Whatever"
   };
-  char _capitalLabels[MENU_ITEM_COUNT][MenuSettings::MAX_LABEL_CHARS] = {
+  char _capitalLabels[_capitalCount][MenuSettings::MAX_LABEL_CHARS] = {
     "RESET WIFI", "SET NEW DATE", "WIFI STATUS", "UTC OFFSETS", "INFO",
-    "OPTION", "CLR OPTION", "DIRECTION", "COMPASS", "FLUX CAPACITOR"
+    "DIRECTION", "COMPASS", "FLUX CAPACITOR"
   };
-  char _dateLabels[MENU_ITEM_COUNT][MenuSettings::MAX_LABEL_CHARS] = {
-    "2025", "2024", "2023", "2022", "2021", "2020", "2019", "2018", "2017", "2016"
+  char _dateLabels[_dateCount][MenuSettings::MAX_LABEL_CHARS] = {
+    "2025", "2024", "2023", "2022", "2021", "2020", "2019", "2018", "2017", "2016", "2015", "2014", "2013", "2012"
   };
 
+  uint8_t _menuItemCount = 0;
   int16_t _selectedIndex = 0;
 
   // Position used to draw the active menu canvas on the TFT.
@@ -50,6 +54,7 @@ private:
   uint16_t _menuDrawHeight = 135;
 
   bool initializeMenu(char labels[][MenuSettings::MAX_LABEL_CHARS],
+                      uint8_t labelCount,
                       MenuSettings axis,
                       uint16_t width,
                       uint16_t height,

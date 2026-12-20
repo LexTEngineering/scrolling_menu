@@ -74,7 +74,7 @@ class ScrollingMenu {
     uint16_t _menuItemLRMargin    = 16; // used for the left marget in VERTICAL mode
     uint16_t _menuItemGap         = 16; // space between menu items
     uint16_t _menuSize            = 0;
-    uint16_t _menuPosStops[255]   = {};
+    uint16_t _menuPosStops[256]   = {};
     uint16_t _menuItemSize[255]   = {};
     uint16_t _menuItemBaseLine    = 0;
     uint16_t _menuHLWidthCheat    = 3;
@@ -110,7 +110,9 @@ class ScrollingMenu {
     
     uint16_t findLabelWorH(char *txt, Adafruit_GFX *canv, bool getHeight);
     void dressCanvas(Adafruit_GFX *canv, GFXfont *gfxFont);
-    void calcMenuDimensions(Adafruit_GFX *canv);
+    bool calcMenuDimensions(Adafruit_GFX *canv);
+    bool isValidIndex(uint8_t ind) const;
+    bool isValidAxis() const;
     void buildMenuItemsHorz(Adafruit_GFX *canv, Adafruit_GFX *canvMenu);
     void buildMenuItemsVert(Adafruit_GFX *canv, Adafruit_GFX *canvMenu);
     int32_t getXPosByIndex(uint8_t ind);
@@ -129,7 +131,9 @@ class ScrollingMenu {
     char ERR_0[MenuSettings::MAX_ERROR_CHARS] = "ScrollingMenu : ERROR in init() : Height or width passed to constructor is <= 0.";
     char ERR_1[MenuSettings::MAX_ERROR_CHARS] = "ScrollingMenu : ERROR in init() : The menu labels array is empty, ensure you called setMenuLabels(...) before calling init().";
     char ERR_2[MenuSettings::MAX_ERROR_CHARS] = "ScrollingMenu : ERROR in init() : The menu labels array is NULL, ensure you called setMenuLabels(...) before calling init().";
-    char ERR_3[MenuSettings::MAX_ERROR_CHARS] = "ScrollingMenu : ERROR in setLabels() : The labels array is NULL - ummmm, might wanna check that array structure.";
+    char ERR_3[MenuSettings::MAX_ERROR_CHARS] = "ScrollingMenu : ERROR in setLabels() : The labels array is NULL or the label count is invalid.";
+    char ERR_4[MenuSettings::MAX_ERROR_CHARS] = "ScrollingMenu : ERROR : Invalid axis. Use MenuSettings::HORIZONTAL or MenuSettings::VERTICAL.";
+    char ERR_5[MenuSettings::MAX_ERROR_CHARS] = "ScrollingMenu : ERROR in setLabels() : Each label must be null-terminated within MAX_LABEL_CHARS.";
       
   private:
   

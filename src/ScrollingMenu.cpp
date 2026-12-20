@@ -65,6 +65,7 @@ void ScrollingMenu::updateMenu() {
 }
 // ---------------------------------------------------------------------------
 void ScrollingMenu::jumpToIndex(uint8_t ind) { 
+  if(!isValidIndex(ind)) return;
   _menuIndex = ind;
   int32_t xpos = getXPosByIndex(_menuIndex);
   _mainPosTarget = _mainPosCurrent = -xpos;
@@ -74,6 +75,7 @@ void ScrollingMenu::jumpToIndex(uint8_t ind) {
 }
 // ---------------------------------------------------------------------------
 void ScrollingMenu::lockIndex(uint8_t ind) {
+  if(!isValidIndex(ind)) return;
   // There can only be one locked index at any one time... will explore multiple locked indexes later.
   _lockedIndex = ind; // drawing happens in subclass
 }
@@ -88,6 +90,7 @@ void ScrollingMenu::disableHighlight() {
 }
 // ---------------------------------------------------------------------------
 void ScrollingMenu::slideToIndex(uint8_t ind) { 
+  if(!isValidIndex(ind)) return;
   _menuIndex = ind;
   _mainPosTarget = -getXPosByIndex(_menuIndex);
   _lineSizeTarget = _menuItemSize[_menuIndex]+_menuHLWidthCheat + ((_axis == MenuSettings::VERTICAL) ? _hl_cheat_h : _hl_cheat_w);
@@ -97,6 +100,7 @@ void ScrollingMenu::slideToIndex(uint8_t ind) {
 }
 // ---------------------------------------------------------------------------
 void ScrollingMenu::nextIndex() { 
+  if(_labelTotal == 0 || _menuIndex < 0 || _menuIndex >= _labelTotal) return;
   if(_menuIndex + 1 == _labelTotal) {
     _menuIndex = 0;
   } else {
@@ -106,6 +110,7 @@ void ScrollingMenu::nextIndex() {
 }
 // ---------------------------------------------------------------------------
 void ScrollingMenu::prevIndex() { 
+  if(_labelTotal == 0 || _menuIndex < 0 || _menuIndex >= _labelTotal) return;
   if(_menuIndex - 1 < 0) {
     _menuIndex = _labelTotal-1;
   } else {
@@ -122,16 +127,25 @@ bool ScrollingMenu::setLabels(char (*labels)[MenuSettings::MAX_LABEL_CHARS], uin
     return false;
   }
 
+  // Every label must contain a terminator within its fixed-size buffer.
+  for(uint16_t i = 0; i < labelTotal; ++i) {
+    if(memchr(labels[i], '\0', MenuSettings::MAX_LABEL_CHARS) == nullptr) {
+      memcpy(errorString, ERR_5, sizeof(ERR_5));
+      return false;
+    }
+  }
+
   // Reset any existing canvases and owned labels before replacing the data.
   destroy();
 
   _labels = new char[labelTotal][MenuSettings::MAX_LABEL_CHARS];
   if(_labels == nullptr) {
     _labelTotal = 0;
+    memcpy(errorString, ERR_3, sizeof(ERR_3));
     return false;
   }
 
-  _labelTotal = labelTotal;
+  _labelTotal = static_cast<uint8_t>(labelTotal);
   memcpy(_labels, labels, (static_cast<size_t>(labelTotal) * MenuSettings::MAX_LABEL_CHARS));
   errorString[0] = '\0';
   return true;
@@ -159,6 +173,10 @@ void ScrollingMenu::setMenuSize(uint16_t w, uint16_t h) {
 }
 // ---------------------------------------------------------------------------
 void ScrollingMenu::setAxis(MenuSettings axis) {
+  if(axis != MenuSettings::HORIZONTAL && axis != MenuSettings::VERTICAL) {
+    memcpy(errorString, ERR_4, sizeof(ERR_4));
+    return;
+  }
   _axis = axis;
 } 
 // ---------------------------------------------------------------------------
@@ -262,6 +280,7 @@ bool ScrollingMenu::destroy() {
 }
 // ---------------------------------------------------------------------------
 uint16_t ScrollingMenu::getItemStopPosition(uint8_t itemId) {
+  if(itemId >= _labelTotal || _labels == nullptr) return 0;
   return _menuPosStops[itemId];
 }
 
@@ -289,26 +308,37 @@ void ScrollingMenu::dressCanvas(Adafruit_GFX *canv, GFXfont *gfxFont) {
   canv->setTextWrap(false);
 }
 // ---------------------------------------------------------------------------
-void ScrollingMenu::calcMenuDimensions(Adafruit_GFX *canv) {
-  
-  _menuSize += _menuItemGap; // add gap to beginning...
-  // calc width of all menu items
-  for(uint8_t i=0; i<_labelTotal; i++) {
-    // Serial.print("calcMenuDimenstions(): _labels["); Serial.print(i); Serial.print("] "); Serial.println(_labels[i]);
-    _menuPosStops[i] = _menuSize;
-    // Serial.print("_menuPosStops["); Serial.print(i); Serial.print("] "); Serial.println(_menuPosStops[i]);
-    // Serial.print("findLabelWorH W: "); Serial.print(findLabelWorH(_labels[i], canv, false));
-    // Serial.print(", H: "); Serial.println(findLabelWorH(_labels[i], canv, true));
+bool ScrollingMenu::calcMenuDimensions(Adafruit_GFX *canv) {
+  if(canv == nullptr || _labels == nullptr || _labelTotal == 0) return false;
+
+  uint32_t totalSize = _menuItemGap; // add gap to beginning...
+
+  // Calculate each item's position and size without allowing uint16_t overflow.
+  for(uint16_t i = 0; i < _labelTotal; ++i) {
+    if(totalSize > UINT16_MAX) return false;
+    _menuPosStops[i] = static_cast<uint16_t>(totalSize);
+
     if(_axis == MenuSettings::VERTICAL) {
       _menuItemSize[i] = findLabelWorH(_labels[i], canv, true);
     } else {
       _menuItemSize[i] = findLabelWorH(_labels[i], canv, false);
-    }  
-    _menuSize += (_menuItemSize[i] + _menuItemGap);
-    // On the last loop interation, store the right-side end wall x position
-    if(i == _labelTotal-1) _menuPosStops[i+1] = _menuSize;
+    }
+
+    totalSize += static_cast<uint32_t>(_menuItemSize[i]) + _menuItemGap;
+    if(totalSize > UINT16_MAX) return false;
   }
-  // Serial.print("_menuSize: "); Serial.println(_menuSize);
+
+  _menuPosStops[_labelTotal] = static_cast<uint16_t>(totalSize);
+  _menuSize = static_cast<uint16_t>(totalSize);
+  return true;
+}
+
+bool ScrollingMenu::isValidIndex(uint8_t ind) const {
+  return _labels != nullptr && _labelTotal > 0 && ind < _labelTotal;
+}
+
+bool ScrollingMenu::isValidAxis() const {
+  return _axis == MenuSettings::HORIZONTAL || _axis == MenuSettings::VERTICAL;
 }
 // ---------------------------------------------------------------------------
 void ScrollingMenu::buildMenuItemsHorz(Adafruit_GFX *canv, Adafruit_GFX *canvMenu) {
@@ -360,6 +390,7 @@ void ScrollingMenu::buildMenuItemsVert(Adafruit_GFX *canv, Adafruit_GFX *canvMen
 }
 // ---------------------------------------------------------------------------
 int32_t ScrollingMenu::getXPosByIndex(uint8_t ind) {
+  if(!isValidIndex(ind)) return 0;
   
   // find axisation
   uint16_t aperatureSize;
@@ -584,6 +615,7 @@ ScrollingMenu16::ScrollingMenu16(uint16_t w, uint16_t h, MenuSettings axis) : Sc
 ScrollingMenu16::~ScrollingMenu16() { destroy(); }
 // ---------------------------------------------------------------------------
 bool ScrollingMenu16::init() {
+  if(!isValidAxis()) { memcpy(errorString, ERR_4, sizeof(ERR_4)); return false; }
   if(_w == 0 || _h == 0) {
     memcpy(errorString, ERR_0, sizeof(ERR_0));
     return false;
@@ -615,7 +647,16 @@ bool ScrollingMenu16::init() {
     _gfxFont = NULL;
   }
   dressCanvas(canvas[0], _gfxFont);
-  calcMenuDimensions(canvas[0]); // Determine menu width or height based on all menu items....
+  _menuSize = 0;
+  if(!calcMenuDimensions(canvas[0])) {
+    memcpy(errorString, ERR_0, sizeof(ERR_0));
+    for(uint8_t i = 0; i < 3; ++i) {
+      delete canvas[i];
+      canvas[i] = nullptr;
+    }
+    _menuSize = 0;
+    return false;
+  } // Determine menu width or height based on all menu items....
   if(_axis == MenuSettings::VERTICAL) {
     canvas[1] = new GFXcanvas16(_w, _menuSize); // Create menu item canvas
     canvas[2] = new GFXcanvas16(_w, _menuSize); // Create a copy of this canvase to be used with locking a highlight on the menu. 
@@ -647,11 +688,12 @@ bool ScrollingMenu16::init() {
   
   _menuIndex = 0; // set to the first index
   jumpToIndex(_menuIndex);
-  
+  errorString[0] = '\0';
   return true;
 }
 // ---------------------------------------------------------------------------
 void ScrollingMenu16::updateMenu() {
+  if(canvas[0] == nullptr || canvas[1] == nullptr || canvas[2] == nullptr) return;
   ScrollingMenu::updateMenu();
   if(_isAnimating == true) {
     if(_axis == MenuSettings::VERTICAL) { //---------------- MenuSettings::VERTICAL
@@ -668,12 +710,13 @@ void ScrollingMenu16::updateMenu() {
 }
 // ---------------------------------------------------------------------------
 void ScrollingMenu16::jumpToIndex(uint8_t ind) { 
+  if(!isValidIndex(ind) || canvas[0] == nullptr || canvas[1] == nullptr || canvas[2] == nullptr) return;
   ScrollingMenu::jumpToIndex(ind);
   _isAnimating = true; // this allows updateMenu to animate / draw the graphics directly to their target positions.
 }
 // ---------------------------------------------------------------------------
 void ScrollingMenu16::lockIndex(uint8_t ind) {
-  
+  if(!isValidIndex(ind) || canvas[0] == nullptr || canvas[1] == nullptr || canvas[2] == nullptr) return;
   jumpToIndex(ind); // first jump to the index in order to correctly position the HL drawing...
   // if you try to lock and already-locked indexed, it simply unlocks that index. 
   if(ind == _lockedIndex) {
@@ -693,6 +736,7 @@ void ScrollingMenu16::lockIndex(uint8_t ind) {
 }
 // ---------------------------------------------------------------------------
 void ScrollingMenu16::unlockIndex() {
+  if(canvas[1] == nullptr || canvas[2] == nullptr) { ScrollingMenu::unlockIndex(); return; }
   ScrollingMenu::unlockIndex();
   // Draw canvas[2] to canvas[1] to erase a legacy locked index....
   canvas[1]->drawRGBBitmap(0, 0, canvas[2]->getBuffer(), canvas[2]->width(), canvas[2]->height()); // Copy canvas[1] to canvas[2] to have a clean backup.
@@ -727,6 +771,7 @@ ScrollingMenu1::ScrollingMenu1(uint16_t w, uint16_t h, MenuSettings axis) : Scro
 ScrollingMenu1::~ScrollingMenu1() { destroy(); }
 // ---------------------------------------------------------------------------
 bool ScrollingMenu1::init() {
+  if(!isValidAxis()) { memcpy(errorString, ERR_4, sizeof(ERR_4)); return false; }
   if(_w == 0 || _h == 0) {
     memcpy(errorString, ERR_0, sizeof(ERR_0));
     return false;
@@ -757,7 +802,16 @@ bool ScrollingMenu1::init() {
   
   dressCanvas(canvas[0], _gfxFont); // Prep the background canvas with user-selected sytles...
   
-  calcMenuDimensions(canvas[0]); // Determine menu width or height based on all menu items....
+  _menuSize = 0;
+  if(!calcMenuDimensions(canvas[0])) {
+    memcpy(errorString, ERR_0, sizeof(ERR_0));
+    for(uint8_t i = 0; i < 3; ++i) {
+      delete canvas[i];
+      canvas[i] = nullptr;
+    }
+    _menuSize = 0;
+    return false;
+  } // Determine menu width or height based on all menu items....
   
   if(_axis == MenuSettings::VERTICAL) {
     canvas[1] = new GFXcanvas1(_w, _menuSize); // Create wide menu item canvas
@@ -790,12 +844,13 @@ bool ScrollingMenu1::init() {
   
   _menuIndex = 0; // set to the first index
   jumpToIndex(_menuIndex);
-  
+  errorString[0] = '\0';
   return true;
   
 }
 // ---------------------------------------------------------------------------
 void ScrollingMenu1::updateMenu() {  
+  if(canvas[0] == nullptr || canvas[1] == nullptr || canvas[2] == nullptr) return;
   ScrollingMenu::updateMenu();  
   if(_isAnimating == true) {
     if(_axis == MenuSettings::VERTICAL) { //------------------- Draw VERTICAL
@@ -812,12 +867,13 @@ void ScrollingMenu1::updateMenu() {
 } 
 // ---------------------------------------------------------------------------
 void ScrollingMenu1::jumpToIndex(uint8_t ind) {
+  if(!isValidIndex(ind) || canvas[0] == nullptr || canvas[1] == nullptr || canvas[2] == nullptr) return;
   ScrollingMenu::jumpToIndex(ind);
   _isAnimating = true; // this allows updateMenu to animate / draw the graphics directly to their target positions.
 }
 // ---------------------------------------------------------------------------
 void ScrollingMenu1::lockIndex(uint8_t ind) {
-  
+  if(!isValidIndex(ind) || canvas[0] == nullptr || canvas[1] == nullptr || canvas[2] == nullptr) return;
   jumpToIndex(ind); // first jump to the index in order to correctly position the HL drawing...
   // if you try to lock and already-locked indexed, it simply unlocks that index. 
   if(ind == _lockedIndex) {
@@ -837,6 +893,7 @@ void ScrollingMenu1::lockIndex(uint8_t ind) {
 }
 // ---------------------------------------------------------------------------
 void ScrollingMenu1::unlockIndex() {
+  if(canvas[1] == nullptr || canvas[2] == nullptr) { ScrollingMenu::unlockIndex(); return; }
   ScrollingMenu::unlockIndex();
   // Draw canvas[2] to canvas[1] to erase a legacy locked index....
   canvas[1]->drawBitmap(0, 0, canvas[2]->getBuffer(), canvas[2]->width(), canvas[2]->height(), 1, 0); // draw menu canvas to the background canvas

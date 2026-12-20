@@ -13,6 +13,7 @@ MenuDemo::MenuDemo(FeatherDisplay& display) : _display(display) {
 }
 
 bool MenuDemo::initializeMenu(char labels[][MenuSettings::MAX_LABEL_CHARS],
+                              uint8_t labelCount,
                               MenuSettings axis,
                               uint16_t width,
                               uint16_t height,
@@ -39,7 +40,7 @@ bool MenuDemo::initializeMenu(char labels[][MenuSettings::MAX_LABEL_CHARS],
   _menu.setHighlightStyle(highlightStyle);
   _menu.setHighlightCheats(cheatX, cheatY, cheatW, cheatH);
 
-  if (!_menu.setLabels(labels, MENU_ITEM_COUNT)) {
+  if (!_menu.setLabels(labels, labelCount)) {
     return reportMenuError(_menu);
   }
   if (!_menu.init()) {
@@ -64,20 +65,23 @@ bool MenuDemo::initMenu() {
   _menuDrawY = 0;
   _menuDrawWidth = 140;
   _menuDrawHeight = 135;
+  _menuItemCount = _labelCount;
 
-  return initializeMenu(_labels, MenuSettings::VERTICAL,
+  return initializeMenu(_labels, _menuItemCount, MenuSettings::VERTICAL,
                         140, 135, 0x0fa0, 0x0927, 0x9090, 0xf800,
                         &FreeSansBold9pt7b, 16,
-                        MenuSettings::HIGHLIGHT_STYLE_BOX, 0, -1, 0, 5, 0);
+                        MenuSettings::HIGHLIGHT_STYLE_LINE, 0, -1, 0, 5, 0);
 }
+//  MenuSettings::HIGHLIGHT_STYLE_BOX
 
 bool MenuDemo::initMenu1() {
   _menuDrawX = TFT_WIDTH - 160;
   _menuDrawY = 0;
   _menuDrawWidth = 80;
   _menuDrawHeight = 135;
+  _menuItemCount = _dateCount;
 
-  return initializeMenu(_dateLabels, MenuSettings::VERTICAL,
+  return initializeMenu(_dateLabels, _menuItemCount, MenuSettings::VERTICAL,
                         80, 135, 0xb7bf, 0x7b41, 0x8c49, 0xf800,
                         &FreeSans12pt7b, 13,
                         MenuSettings::HIGHLIGHT_STYLE_LINE);
@@ -88,8 +92,9 @@ bool MenuDemo::initMenu2() {
   _menuDrawY = 30;
   _menuDrawWidth = TFT_WIDTH;
   _menuDrawHeight = 36;
+  _menuItemCount = _dateCount;
 
-  return initializeMenu(_dateLabels, MenuSettings::HORIZONTAL,
+  return initializeMenu(_dateLabels, _menuItemCount, MenuSettings::HORIZONTAL,
                         TFT_WIDTH, 36, 0x95b2, 0xf7e0, 0xfae0, 0xf800,
                         &FreeSansBold12pt7b, 13,
                         MenuSettings::HIGHLIGHT_STYLE_ARROW, -3, 1, 10, 3);
@@ -100,12 +105,14 @@ bool MenuDemo::initMenu3() {
   _menuDrawY = TFT_HEIGHT - 80;
   _menuDrawWidth = TFT_WIDTH;
   _menuDrawHeight = 40;
+  _menuItemCount = _capitalCount;
 
-  return initializeMenu(_capitalLabels, MenuSettings::HORIZONTAL,
-                        TFT_WIDTH, 40, 0xfd5e, 0x0801, 0xFFFF, 0xf800,
+  return initializeMenu(_capitalLabels, _menuItemCount, MenuSettings::HORIZONTAL,
+                        TFT_WIDTH, 40, 0xfd5e, 0x0000, 0xffc0, 0xe815,
                         &lexdigital_78pt7b, 13,
                         MenuSettings::HIGHLIGHT_STYLE_LINE, 0, 3, 1, 0);
 }
+
 
 void MenuDemo::update() {
   _menu.updateMenu();
@@ -130,7 +137,8 @@ void MenuDemo::moveSelection(int8_t direction) {
 
   int16_t nextIndex = _selectedIndex + direction;
   if (nextIndex < 0) nextIndex = 0;
-  if (nextIndex >= MENU_ITEM_COUNT) nextIndex = MENU_ITEM_COUNT - 1;
+  
+  if (nextIndex >= _menuItemCount) nextIndex = _menuItemCount - 1;
 
   if (nextIndex != _selectedIndex) {
     _selectedIndex = nextIndex;
