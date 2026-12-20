@@ -90,7 +90,7 @@ bool MenuDemo::initMenu1() {
 
   return initializeMenu(_dateLabels, _menuItemCount, MenuSettings::VERTICAL,
                         _menuDrawWidth, _menuDrawHeight, 0xb7bf, 0x7b41, 0x8c49, 0xf800,
-                        &FreeSans12pt7b, 13,
+                        &lexdigital_78pt7b, 13,
                         MenuSettings::HIGHLIGHT_STYLE_LINE);
 }
 /*
@@ -121,7 +121,7 @@ bool MenuDemo::initMenu3() {
 
   return initializeMenu(_capitalLabels, _menuItemCount, MenuSettings::HORIZONTAL,
                         _menuDrawWidth, _menuDrawHeight, 0xfd5e, 0x0000, 0xffc0, 0xe815,
-                        &lexdigital_78pt7b, 13,
+                        &FreeSansBold9pt7b, 13,
                         MenuSettings::HIGHLIGHT_STYLE_LINE, 0, 3, 1, 0);
 }
 
