@@ -254,7 +254,7 @@ int32_t ScrollingMenu::getLockedIndex() const {
 const char* ScrollingMenu::getVersion() const {
   // String literals have static storage duration, so this remains valid
   // after the function returns.
-  return "v0.996";
+  return "v0.997";
 }
 // ---------------------------------------------------------------------------
 bool ScrollingMenu::destroy() {
