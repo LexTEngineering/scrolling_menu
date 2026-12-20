@@ -135,7 +135,7 @@ void OLEDMenuDemo::drawActiveMenu() {
   GFXcanvas1* canvas = _menu.canvas[0];
   if (canvas == nullptr) return;
 
-  _display.oled().drawBitmap(_menuDrawX, _menuDrawY, canvas->getBuffer(), _menuDrawWidth, _menuDrawHeight, 1, 0);
+  _display.oled().drawBitmap(_menuDrawX, _menuDrawY, canvas->getBuffer(), _menuDrawWidth, _menuDrawHeight, 1, 0); // Draw menu canvas to oled
 
   _display.oled().display();  // Transfer framebuffer to OLED
 }

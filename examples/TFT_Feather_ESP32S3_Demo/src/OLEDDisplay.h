@@ -7,6 +7,7 @@
 class OLEDDisplay {
 
   public:
+    
     OLEDDisplay();
     void begin();
     Adafruit_SH110X& oled();

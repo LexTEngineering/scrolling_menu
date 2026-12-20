@@ -87,8 +87,13 @@ void loop() {
 For `ScrollingMenu1`, use the monochrome canvas and supply colors as bit values (`0` or `1`):
 
 ```cpp
-ScrollingMenu1 menu(128, 64, MenuSettings::VERTICAL);
+uint8_t menuWidth = 150;
+uint8_t menuHeight = 64;
+ScrollingMenu1 menu(menuWidth, menuHeight, MenuSettings::VERTICAL);
 menu.setColors(1, 0, 0, 0);  // white background, black text/highlight/lock
+// ....
+// When using a monochrome screen used the Adafruit GFX method drawBitmap instead of drawRGBBitmap:
+oled.drawBitmap(0, 0, menu.canvas[0]->getBuffer(), menuWidth, menuHeight, 1, 0);
 ```
 
 The canvas transfer method depends on the display driver. For a monochrome Adafruit GFX display, use the driver's supported bitmap or buffer-transfer method.
