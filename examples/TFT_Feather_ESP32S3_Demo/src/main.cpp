@@ -5,14 +5,17 @@
 #include "OLEDMenuDemo.h"
 #include "RotaryEncoder.h"
 
-
-
+// This is compiled to the Adafruit ESP32-S3 Reverse TFT Feather. 
 FeatherDisplay display;
 MenuDemo menuDemo(display);
 
+// Uncomment all lines containing the following if you do not have a monochrome OLED
+// attached to the i2c bus. For this demo, I have a monochrome OLED attached and am
+// using the Adafruit_SH1106G driver for that display.
 OLEDDisplay oled;
 OLEDMenuDemo oledMenuDemo(oled);
 
+// The i2c rotary encoder that controls the menu. 
 RotaryEncoder rotary;
 
 
