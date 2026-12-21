@@ -1,6 +1,6 @@
 # ScrollingMenu
 
-ScrollingMenu is an animated horizontal and vertical menu library for displays supported by [Adafruit GFX](https://github.com/adafruit/Adafruit-GFX-Library).
+ScrollingMenu is an animated horizontal and vertical text menu library for displays supported by [Adafruit GFX](https://github.com/adafruit/Adafruit-GFX-Library).
 
 It provides two menu implementations:
 
