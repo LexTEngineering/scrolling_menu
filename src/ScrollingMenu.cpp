@@ -9,8 +9,10 @@ ScrollingMenu::~ScrollingMenu() {
   delete[] _labels;
   _labels = nullptr;
 }
+
 // ---------------------------------------------------------------------------
 bool ScrollingMenu::init() { return true; }
+
 // ---------------------------------------------------------------------------
 void ScrollingMenu::updateMenu() { 
   
@@ -530,6 +532,8 @@ void ScrollingMenu::drawHighlightGraphicVertical(Adafruit_GFX *canv, int16_t nud
     
     int16_t vA_x1, vA_y1, vA_x2, vA_y2, vA_x3, vA_y3;
     getHLVertArrow(&vA_x1, &vA_y1, &vA_x2, &vA_y2, &vA_x3, &vA_y3);
+    
+    // LEXEDIT, NEED TO REVISIT!
     canv->fillTriangle(vA_x1, vA_y1-nudgeValue-2, vA_x2, vA_y2-nudgeValue-2, vA_x3, vA_y3-nudgeValue-2, _clr_hl);
     
   } else if(_hl_style == MenuSettings::HIGHLIGHT_STYLE_LINE) {
@@ -576,6 +580,7 @@ void ScrollingMenu::drawLockGraphicVertical(Adafruit_GFX *canv, int16_t nudgeVal
     int16_t vA_x1, vA_y1, vA_x2, vA_y2, vA_x3, vA_y3;
     getHLVertArrow(&vA_x1, &vA_y1, &vA_x2, &vA_y2, &vA_x3, &vA_y3);
     
+    // LEXEDIT, NEED TO REVISIT!
     canv->fillTriangle(vA_x1, vA_y1-_mainPosTarget-4-nudgeValue, vA_x2, vA_y2-_mainPosTarget-4-nudgeValue, vA_x3, vA_y3-_mainPosTarget-4-nudgeValue, _clr_lock);
     // canv->fillTriangle(vA_x1, vA_y1-_mainPosTarget+2-nudgeValue, vA_x2, vA_y2-_mainPosTarget+2-nudgeValue, vA_x3, vA_y3-_mainPosTarget+2-nudgeValue, _clr_lock);
     // canv->fillTriangle(vA_x1, vA_y1-_mainPosTarget-nudgeValue, vA_x2, vA_y2-_mainPosTarget-nudgeValue, vA_x3, vA_y3-_mainPosTarget-nudgeValue, _clr_lock);
@@ -615,13 +620,10 @@ void ScrollingMenu::drawLockGraphicHorizontal(Adafruit_GFX *canv, int16_t nudgeV
   }
 }
 
+// ***************************************************************************************************************
+// ******************SCROLLING MENU 16-bit Color *****************************************************************
+// ***************************************************************************************************************
 
-
-// -------------------------------------------------------------------------------------------------------------------------
-// -------------------------------------------------------------------------------------------------------------------------
-// -------------------------------------------------------------------------------------------------------------------------
-// -------------------------------------------------------------------------------------------------------------------------
-// -------------------------------------------------------------------------------------------------------------------------
 ScrollingMenu16::ScrollingMenu16() = default;
 ScrollingMenu16::ScrollingMenu16(uint16_t w, uint16_t h) : ScrollingMenu(w, h) { }
 ScrollingMenu16::ScrollingMenu16(uint16_t w, uint16_t h, MenuSettings axis) : ScrollingMenu(w, h, axis) { }
@@ -768,9 +770,9 @@ bool ScrollingMenu16::destroy() {
   return true;
 }
 
-// ***************************************************************************
-// ******************SCROLLING MENU Monochrome *******************************
-// ***************************************************************************
+// ***************************************************************************************************************
+// ******************SCROLLING MENU 1 Monochrome *****************************************************************
+// ***************************************************************************************************************
 
 
 // ---------------------------------------------------------------------------
