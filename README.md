@@ -210,7 +210,7 @@ The canvases are owned by the menu object. Do not delete them or retain their po
 
 Examples are provided in the `examples/` folder:
 
-- `ino_example/SimpleMenuExample/` — an Arduino sketch demonstrating a vertical menu on an Adafruit Feather ESP32-S3 Reverse TFT.
+- `SimpleMenuExample/` — an Arduino sketch demonstrating a vertical and horizontal menu on an Adafruit Feather ESP32-S3 Reverse TFT.
 - `TFT_Feather_ESP32S3_Demo/` — a PlatformIO demonstration for the Feather ESP32-S3 Reverse TFT. It includes TFT and monochrome OLED menu demonstrations, with a shared rotary encoder. Open this folder as the PlatformIO project and follow its README for selecting configurations.
 
 ## Version
